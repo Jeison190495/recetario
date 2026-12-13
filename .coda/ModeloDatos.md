@@ -1,0 +1,142 @@
+# 🗃️ Modelo de datos — Recetario de Pastelería
+
+> Fuente de verdad del modelo. Corregido a partir de `modelado.xlsx` (2026-12-13).
+> Regla general: en la BD solo se guarda lo que el usuario digita; los totales
+> y porcentajes agregados se calculan **en vivo** en `Recetario.Core`.
+
+## Entidades
+
+### Receta
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | auto-increment |
+| Nombre | string | |
+| Descripcion | string? | opcional |
+| PesoProducto | decimal | peso final por unidad (g) |
+| CategoriaId | int (FK → Categoria) | |
+| DificultadId | int (FK → Dificultad) | |
+| RequiereEmpaque | bool | si es true, se suma CostoEmpaque al costo final |
+| CostoEmpaque | decimal? | solo aplica si RequiereEmpaque = true |
+| FechaCreacion | DateTime | auditoría |
+
+Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`.
+
+> La imagen NO va en la tabla (ver decisión de imagen más abajo).
+
+### Categoria (catálogo)
+| Campo | Tipo |
+|---|---|
+| Id | int (PK) |
+| Nombre | string |
+
+### Dificultad (catálogo)
+| Campo | Tipo |
+|---|---|
+| Id | int (PK) |
+| Nombre | string |
+
+### Fuente (de dónde salió la receta: libro, internet, propia, URL)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| RecetaId | int (FK → Receta) | una receta puede tener varias fuentes |
+| Nombre | string | ej. "Libro Repostería Francesa", "Tía Mary" |
+| TipoOrigen | string | Libro / Internet / Propia / Regalo |
+| Url | string? | si salió de internet |
+
+### RecetaIngrediente (tabla puente — UNA FILA POR INGREDIENTE)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| FuenteId | int (FK → Fuente) | cada fuente tiene sus propias cantidades |
+| IngredienteId | int (FK → Ingrediente) | |
+| Cantidad | decimal | UNA cantidad (no List<decimal>) |
+| UnidadId | int (FK → Unidad) | |
+| Porcentaje | decimal | % dentro de la fórmula (baker's percentage) |
+
+> ❌ Eliminado: `TotalReceta`, `TotalPorcentaje`, `TotalMateriaPrima`,
+> `precio` como lista — todo eso se calcula en vivo con los precios vigentes.
+
+### Ingrediente
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| Nombre | string | |
+| Presentacion | string | ej. "paquete 500 g", "litro" |
+| ValorPresentacion | decimal | precio de esa presentación |
+
+### Unidad (catálogo)
+| Campo | Tipo |
+|---|---|
+| Id | int (PK) |
+| Nombre | string (g, kg, ml, L, taza, cucharada, oz, lb, und...) |
+
+### ConversionUnidad (tabla de conversiones — faltaba en el Excel)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| UnidadOrigenId | int (FK → Unidad) | ej. taza |
+| UnidadDestinoId | int (FK → Unidad) | ej. ml |
+| Factor | decimal | ej. 240 (1 taza = 240 ml) |
+
+> La conversión es dirigida (taza→ml). Para invertir, el motor busca la
+> inversa o compone conversiones pasando por una unidad base (g o ml).
+
+### Proceso (pasos de la receta)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| RecetaId | int (FK → Receta) | el proceso pertenece a la receta |
+| Orden | int | para conservar el orden de los pasos |
+| Descripcion | string | el paso en sí |
+
+> ❌ Eliminado: `Proceso: list<string>` dentro de Receta (duplicaba la tabla).
+> Si a futuro un paso necesita referirse a un componente específico
+> (ej. "betún"), se agrega `RecetaIngredienteId (int?, FK)` nullable.
+
+### Costo (cálculo por corrida de producción)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| RecetaId | int (FK → Receta) | |
+| Pax | int | unidades a producir |
+| FechaCalculo | DateTime | histórico de cálculos |
+
+Navegación: `List<ConceptoCosto>` (los renglones del cálculo).
+
+### ConceptoCosto (renglón del costo: materia prima, merma, mano de obra, ganancia, empaque)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| CostoId | int (FK → Costo) | |
+| Concepto | string | nombre del renglón |
+| Cantidad | decimal | valor del renglón |
+| EsPorcentaje | bool | ¿Cantidad es un % (ganancia) o un valor fijo (mano de obra)? |
+
+> Los totales (costo unidad, costo total pax, precio de venta sugerido) se
+> calculan en vivo en Core. ❌ Eliminado: Total, Porcentaje guardados.
+
+## 🖼️ Decisión pendiente: imágenes
+
+| Opción | Pros | Contras |
+|---|---|---|
+| **A. Base64 en BD** | todo viaja junto en un solo archivo | BD pesada (foto 2 MB → ~2.7 MB), consultas lentas |
+| **B. Ruta en BD + archivo en carpeta de la app** | BD liviana, rápido | hay que respaldar la carpeta junto con la BD |
+| **C. Híbrido** | miniatura en BD + original en disco | más complejo |
+
+Recomendación: **B** — guardar en `FileSystem.AppDataDirectory` (carpeta
+privada de la app). La BD y las imágenes viven en el mismo sandbox: si se
+desinstala la app, se pierden las dos cosas por igual, así que base64 no
+da la seguridad extra que parece.
+
+## Relaciones (resumen)
+
+```
+Receta 1─N Fuente 1─N RecetaIngrediente N─1 Ingrediente
+Receta 1─N Proceso
+Receta 1─N Costo 1─N ConceptoCosto
+Receta N─1 Categoria
+Receta N─1 Dificultad
+RecetaIngrediente N─1 Unidad
+ConversionUnidad: Unidad → Unidad (con Factor)
+```

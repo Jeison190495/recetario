@@ -3,6 +3,9 @@
 > Fuente de verdad del modelo. Corregido a partir de `modelado.xlsx` (2026-12-13).
 > Regla general: en la BD solo se guarda lo que el usuario digita; los totales
 > y porcentajes agregados se calculan **en vivo** en `Recetario.Core`.
+>
+> **Precisión decimal (2026-12-15):** todas las columnas `decimal` se guardan
+> con precisión **(18,2)** — máximo 2 decimales. Acordado con Jeison.
 
 ## Entidades
 

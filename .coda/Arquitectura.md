@@ -33,6 +33,12 @@ Core no referencia nada de MAUI ni de EF: es C# puro, portable y testeable.
 | Infrastructure | `Microsoft.EntityFrameworkCore.Design` | Comandos `dotnet ef` (migraciones) |
 | App | `Microsoft.Extensions.DependencyInjection` (incluido en MAUI) | DI en MauiProgram |
 
+**Herramienta local** (`dotnet-tools.json` en la raíz, versionada):
+
+| Tool | Versión | Para qué |
+|---|---|---|
+| `dotnet-ef` | 11.0.1 | Generar/aplicar migraciones. Se invoca `dotnet dotnet-ef ...` |
+
 > Se agregan a medida que se necesiten. Antes de usar un paquete nuevo,
 > verificar que ya no exista uno equivalente en el proyecto.
 
@@ -74,8 +80,15 @@ Flujo: `test → dev → main`.
 
 - Archivo en `FileSystem.AppDataDirectory/recetario.db` (sandbox privado de la app).
 - Migraciones automáticas al primer arranque (`Database.Migrate()` en MauiProgram).
-- **Seed de catálogos** al primer arranque: unidades (g, kg, ml, L, taza, cucharada, oz, lb, und),
-  categorías y dificultades iniciales.
+- **Seed de catálogos** al primer arranque (`DbSeeder.Seed()` en MauiProgram, idempotente):
+  unidades (gr, kg, lb, oz, ml, lt, taza, cucharada, cucharadita, und),
+  conversiones base, categorías (7) y dificultades (3).
+- **Precisión decimal:** (18,2) en columnas monetarias y cantidades.
+- **Manifest Android:** sin permisos de red (app 100% offline por ahora),
+  `allowBackup="false"` (la BD no sale del sandbox en backups; respaldos con
+  scripts propios de Jeison).
+- **Design-time factory** (`RecetarioDbContextFactory`): permite `dotnet ef`
+  fuera de MAUI, apuntando a una BD desechable.
 - **Imágenes:** archivos en `FileSystem.AppDataDirectory/imagenes/` (no base64 — decisión del modelo).
 
 ## Flujo de trabajo con Coda

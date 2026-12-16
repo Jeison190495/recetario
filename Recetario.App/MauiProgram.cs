@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using Recetario.Infrastructure;
 
 namespace Recetario.App;
 
@@ -19,6 +21,37 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
-		return builder.Build();
+
+		// Path de donde esta la bd en el proyecto MAUI (en el dispositivo/emulador)
+		var dbPath = Path.Combine(FileSystem.AppDataDirectory, "recetario.db");
+		// Inyeccion de dependencias de la bd usando SQLite (EF Core) con el path creado
+		builder.Services.AddDbContext<RecetarioDbContext>(options =>
+			options.UseSqlite($"Data Source={dbPath}"));
+
+		// ============================================================
+		// ARRANQUE DE LA BD: migrar + sembrar
+		//
+		// Build() construye el contenedor de dependencias. A partir de él
+		// pedimos una instancia del DbContext para preparar la BD UNA vez,
+		// al arrancar la app (no en cada pantalla).
+		// ============================================================
+		var app = builder.Build();
+
+		// `using` = cuando termine este bloque, el DbContext se libera solo.
+		using (var scope = app.Services.CreateScope())
+		{
+			var db = scope.ServiceProvider.GetRequiredService<RecetarioDbContext>();
+
+			// 1. Migrate(): crea la BD si no existe y aplica las migraciones
+			//    pendientes (la carpeta Migrations/ que generamos con dotnet ef).
+			//    Es idempotente: si ya está al día, no hace nada.
+			db.Database.Migrate();
+
+			// 2. Seed(): llena los catálogos (unidades, conversiones,
+			//    categorías, dificultades) solo si están vacíos.
+			DbSeeder.Seed(db);
+		}
+
+		return app;
 	}
 }

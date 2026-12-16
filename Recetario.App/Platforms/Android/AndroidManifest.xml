@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
-	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-	<uses-permission android:name="android.permission.INTERNET" />
+	<!-- allowBackup=false: la BD (con recetas propias) no sale del sandbox
+	     en backups de Android (Google Drive / transferencia a nuevo dispositivo).
+	     Si el usuario quiere respaldar, será con scripts propios bajo su control. -->
+	<application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
+	<!-- Sin permisos de red: la app es 100% offline por ahora.
+	     Si algún día se agrega backend/sincronización, volver a agregar INTERNET. -->
 </manifest>

@@ -1,6 +1,6 @@
 # 🗺️ Plan 02 — Motor de cálculo (Core)
 
-> Estado: **Pendiente** · Prioridad: **Alta** (la joya del negocio)
+> Estado: **🚧 En progreso** · Prioridad: **Alta** (la joya del negocio)
 > Módulo: `Recetario.Core/Calculo/`
 
 ## Objetivo
@@ -12,12 +12,30 @@ unidades y porcentajes de fórmula. Sin BD ni UI: métodos puros, 100% testeable
 
 ### 2.1 — Conversiones de unidades (`ConversionService`)
 
+> **Avance (2026-12-15):** implementado por Jeison en `Recetario.Core/Calculo/ConversionService.cs`.
+> Compila sin errores. Falta: pruebas unitarias y commit.
+
 - Convertir una cantidad entre unidades usando la tabla `ConversionUnidad`.
 - Buscar conversión directa; si no existe, componer pasando por unidad base
   (g para masa, ml para volumen).
 - Detectar unidades incompatibles (g → ml sin densidad = error, no inventar).
 - **Casos de prueba**: kg→g, oz→lb (comuesta), taza→ml, g→taza (inversa),
   g→ml (debe fallar).
+
+**Diseño final (escrito por Jeison):**
+- Primary constructor con `IEnumerable<ConversionUnidad>` (C# 12).
+- `Convertir(cantidad, origen, destino)`: early returns — misma unidad →
+  un paso vía `FactorEntre` → composición de dos pasos (puente) →
+  `InvalidOperationException` si no hay camino.
+- Helper privado `FactorEntre(desde, hasta)`: busca directa (factor) e
+  inversa (1/factor); devuelve `decimal?` (null = no hay camino de un paso).
+- Composición: `foreach` sobre las conversiones que tocan a origen por
+  cualquiera de sus dos lados (Caso A sale de origen: multiplica;
+  Caso B llega a origen: divide), y conecta la unidad intermedia con destino.
+- Estilo de Jeison: tipos explícitos (sin `var`), `!= null` (sin `is not null`).
+- Validación fail-fast en constructor (`Validar`): navegaciones cargadas y
+  factor > 0. Warnings NRT resueltos con `!` (garantía de Validar) y
+  `ConversionUnidad?` en `FirstOrDefault`. 0 warnings, 0 errores.
 
 ### 2.2 — Costos (`CalculadoraCostos`)
 

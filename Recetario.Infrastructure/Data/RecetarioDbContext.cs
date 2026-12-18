@@ -44,6 +44,7 @@ public class RecetarioDbContext : DbContext
         modelBuilder.Entity<Empaque>().Property(e => e.PorcentajeManejo).HasPrecision(18, 2);
         modelBuilder.Entity<ConversionUnidad>().Property(cu => cu.Factor).HasPrecision(18, 2);
         modelBuilder.Entity<Ingrediente>().Property(i => i.ValorPresentacion).HasPrecision(18, 2);
+        modelBuilder.Entity<Ingrediente>().Property(i => i.CantidadPresentacion).HasPrecision(18, 2);
         modelBuilder.Entity<ConceptoCosto>().Property(cc => cc.Cantidad).HasPrecision(18, 2);
         modelBuilder.Entity<RecetaIngrediente>().Property(ri => ri.Cantidad).HasPrecision(18, 2);
         modelBuilder.Entity<RecetaIngrediente>().Property(ri => ri.Porcentaje).HasPrecision(18, 2);
@@ -135,6 +136,15 @@ public class RecetarioDbContext : DbContext
             .HasOne(r => r.Empaque)
             .WithMany()
             .HasForeignKey(r => r.EmpaqueId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // 11. Ingrediente → UnidadPresentacion (restrict)
+        //    "un ingrediente apunta a UNA unidad del catálogo para su presentación;
+        //    NO se puede borrar una unidad si algún ingrediente la usa"
+        modelBuilder.Entity<Ingrediente>()
+            .HasOne(i => i.UnidadPresentacion)
+            .WithMany()
+            .HasForeignKey(i => i.UnidadPresentacionId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 

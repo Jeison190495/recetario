@@ -180,6 +180,10 @@ namespace Recetario.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal>("CantidadPresentacion")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -188,11 +192,16 @@ namespace Recetario.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("UnidadPresentacionId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("ValorPresentacion")
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UnidadPresentacionId");
 
                     b.ToTable("Ingredientes");
                 });
@@ -359,6 +368,17 @@ namespace Recetario.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Receta");
+                });
+
+            modelBuilder.Entity("Recetario.Core.Ingrediente", b =>
+                {
+                    b.HasOne("Recetario.Core.Unidad", "UnidadPresentacion")
+                        .WithMany()
+                        .HasForeignKey("UnidadPresentacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("UnidadPresentacion");
                 });
 
             modelBuilder.Entity("Recetario.Core.Proceso", b =>

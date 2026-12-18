@@ -1,6 +1,6 @@
 # 🗺️ Plan 02 — Motor de cálculo (Core)
 
-> Estado: **🚧 En progreso** · Prioridad: **Alta** (la joya del negocio)
+> Estado: **🚧 En progreso** (costos ✅, conversiones ✅, fórmulas ⬜) · Prioridad: **Alta**
 > Módulo: `Recetario.Core/Calculo/`
 
 ## Objetivo
@@ -39,19 +39,27 @@ unidades y porcentajes de fórmula. Sin BD ni UI: métodos puros, 100% testeable
 
 ### 2.2 — Costos (`CalculadoraCostos`)
 
-Entrada: receta + precios vigentes de ingredientes + `ConceptoCosto[]` (merma,
-mano de obra, ganancia) + PAX.
-Salida: costo por unidad, costo total, precio de venta sugerido, % de
-participación por renglón.
+> **Avance (2026-12-18):** implementada completa por Coda a petición de Jeison
+> ("hazlo porque me dejé perdido"). Suite 22/22 en verde, incluido el caso de
+> referencia exacto. Pendiente: los 10 casos de prueba adicionales (validaciones,
+> cajas completas, ganancia sin empaque...) — práctica para Jeison.
+
+Entrada: receta + fuente + PAX + `ConceptoCosto[]` (merma, mano de obra, ganancia).
+Salida: `ResultadoCosto` (MP/merma/MO/subtotal/ganancia/empaque por unidad,
+precio por unidad, total pax, renglones con % de participación).
 
 Reglas de negocio (de Jeison):
-- Materia prima = **recuperación**, no ganancia.
-- Merma por defecto 10% (configurable).
-- Ganancia como % configurable.
-- Empaque solo si `RequiereEmpaque`.
-- Redondeo solo al final.
+- Materia prima = **recuperación**, no ganancia. Regla de 3: presentación
+  estructurada (`CantidadPresentacion` + `UnidadPresentacion`) → costo por gramo.
+- Merma por defecto 10% (configurable), sobre la MP por unidad.
+- Ganancia como % sobre el subtotal (MP + merma + MO), SIN empaque.
+- Empaque solo si `receta.Empaque != null`: cajas completas (`Math.Ceiling`),
+  + % de manejo, repartido entre pax, DESPUÉS de la ganancia (solo recuperación).
+- Redondeo solo al final (`Math.Round` a 2 decimales).
+- La unidad gramo se inyecta por constructor (del catálogo, no inventada —
+  el ConversionService compara por Id).
 
-**Caso de referencia (debe pasar exacto)**: 15 pax, unidad 56.6 g, materia
+**Caso de referencia (pasa exacto en pruebas)**: 15 pax, unidad 56.6 g, materia
 prima 77/unidad, merma 10%, ganancia 80% → costo total 228.69/unidad,
 3.430,35 para las 15 pax.
 

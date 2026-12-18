@@ -65,8 +65,16 @@ Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`.
 |---|---|---|
 | Id | int (PK) | |
 | Nombre | string | |
-| Presentacion | string | ej. "paquete 500 g", "litro" |
+| Presentacion | string | ej. "paquete 500 g", "litro" (descriptivo, para la UI) |
+| CantidadPresentacion | decimal | cuánto trae la presentación en números (ej. 500) — **agregado 2026-12-18**, migración `AgregaPresentacionEstructurada` |
+| UnidadPresentacionId | int (FK → Unidad) | unidad de la presentación (g, kg, ml, lt...) — **agregado 2026-12-18** |
 | ValorPresentacion | decimal | precio de esa presentación |
+
+> La presentación es **estructurada** (CantidadPresentacion + UnidadPresentacion)
+> para la regla de 3 del costo: `costo por gramo = ValorPresentacion /
+> gramos de la presentación`. El texto `Presentacion` queda solo como
+> descripción para la UI. Relación con Unidad: **restrict** (no se puede
+> borrar una unidad que usa un ingrediente).
 
 ### Unidad (catálogo)
 | Campo | Tipo |
@@ -140,6 +148,8 @@ Receta 1─N Proceso
 Receta 1─N Costo 1─N ConceptoCosto
 Receta N─1 Categoria
 Receta N─1 Dificultad
+Receta N─1 Empaque (opcional)
 RecetaIngrediente N─1 Unidad
+Ingrediente N─1 Unidad (UnidadPresentacion)
 ConversionUnidad: Unidad → Unidad (con Factor)
 ```

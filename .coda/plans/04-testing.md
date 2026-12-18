@@ -42,9 +42,13 @@ Recetario.Core.Tests/
 | Módulo | Cobertura mínima |
 |---|---|
 | Conversiones | 90% |
-| Costos | 90% (incluye caso de referencia exacto) |
+| Costos | 90% (incluye caso de referencia exacto — ✅ en verde 2026-12-18) |
 | Fórmulas | 85% |
 | Entidades | estructural (defaults y navegaciones) |
+
+> Estado 2026-12-18: 22/22 pruebas en verde. Pendiente en costos: 10 casos
+> adicionales (validaciones fail-fast, cajas completas con Ceiling, ganancia
+> sin empaque, renglones suman ~100%) — asignados a Jeison como práctica.
 
 ## Agentes involucrados
 

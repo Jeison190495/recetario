@@ -46,17 +46,19 @@ Core no referencia nada de MAUI ni de EF: es C# puro, portable y testeable.
 
 | Módulo | Responsabilidad | Estado |
 |---|---|---|
-| `Entities/` | Entidades del modelo (ver ModeloDatos.md) | ✅ Creadas (11 entidades) |
-| `Calculo/` (costos) | Motor de costos: materia prima + merma 10% + mano de obra + ganancia → precio de venta | ⬜ Pendiente |
-| `Calculo/` (conversiones) | Motor de conversiones de unidades (dirigidas + composición por unidad base g/ml) | ⬜ Pendiente |
+| `Entities/` | Entidades del modelo (ver ModeloDatos.md) | ✅ Creadas (11 entidades + Empaque) |
+| `Calculo/` (costos) | `CalculadoraCostos`: materia prima (regla de 3) + merma % + mano de obra + ganancia % + empaque después de ganancia → precio de venta | ✅ Implementada (2026-12-18), caso de referencia en verde |
+| `Calculo/` (conversiones) | Motor de conversiones de unidades (dirigidas + composición por unidad base g/ml) | ✅ Implementado (`ConversionService`) |
 | `Calculo/` (fórmulas) | Baker's percentage, reformulación y combinación de recetas | ⬜ Pendiente |
 
 ## Proyecto de pruebas
 
 - **`Recetario.Core.Tests`** (xUnit, .NET 10) — referencia `Recetario.Core`.
 - Estructura: `Entities/` (defaults y navegaciones), `CasosDeUso/` (flujos de
-  negocio en memoria), `Calculo/` (cuando exista el motor).
-- Estado: **12/12 pruebas en verde** (2026-12-13).
+  negocio en memoria), `Calculo/` (conversiones y costos).
+- Estado: **22/22 pruebas en verde** (2026-12-18), incluye el caso de
+  referencia de costos de Jeison (77 + 7.7 + 42.35 = 127.05 × 1.8 = 228.69/unidad,
+  ×15 pax = 3.430,35) como prueba sagrada.
 - Convenciones y rutina de seguimiento: ver [`plans/04-testing.md`](plans/04-testing.md).
 
 ## Ramas

@@ -22,6 +22,7 @@ public class RecetarioDbContext : DbContext
     public DbSet<Dificultad> Dificultades => Set<Dificultad>();
     public DbSet<Unidad> UnidadesMedida => Set<Unidad>();
     public DbSet<ConversionUnidad> ConversionesUnidad => Set<ConversionUnidad>();
+    public DbSet<Empaque> Empaques => Set<Empaque>();
 
 
     // 3. Override de OnModelCreating(ModelBuilder) para la configuración
@@ -39,7 +40,8 @@ public class RecetarioDbContext : DbContext
         // documenta la intención: máximo 2 decimales.
         // ============================================================
         modelBuilder.Entity<Receta>().Property(r => r.PesoProducto).HasPrecision(18, 2);
-        modelBuilder.Entity<Receta>().Property(r => r.CostoEmpaque).HasPrecision(18, 2);
+        modelBuilder.Entity<Empaque>().Property(e => e.Costo).HasPrecision(18, 2);
+        modelBuilder.Entity<Empaque>().Property(e => e.PorcentajeManejo).HasPrecision(18, 2);
         modelBuilder.Entity<ConversionUnidad>().Property(cu => cu.Factor).HasPrecision(18, 2);
         modelBuilder.Entity<Ingrediente>().Property(i => i.ValorPresentacion).HasPrecision(18, 2);
         modelBuilder.Entity<ConceptoCosto>().Property(cc => cc.Cantidad).HasPrecision(18, 2);
@@ -124,6 +126,15 @@ public class RecetarioDbContext : DbContext
             .HasOne(r => r.Dificultad)
             .WithMany()
             .HasForeignKey(r => r.DificultadId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // 10. Receta → Empaque (restrict, opcional)
+        //    "una receta apunta a UN empaque del catálogo (o a ninguno: EmpaqueId null);
+        //    NO se puede borrar un empaque si alguna receta lo usa"
+        modelBuilder.Entity<Receta>()
+            .HasOne(r => r.Empaque)
+            .WithMany()
+            .HasForeignKey(r => r.EmpaqueId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 

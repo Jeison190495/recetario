@@ -65,13 +65,12 @@ WHERE NOT EXISTS (SELECT 1 FROM Ingredientes WHERE Nombre = 'Sirope de confitado
 --    PesoProducto = 30 g por unidad (molde de silicona individual).
 --    Rinde ~19 unidades con el lote de 570 g.
 -- ----------------------------------------------------------------------------
-INSERT INTO Recetas (Nombre, Descripcion, PesoProducto, CategoriaId, DificultadId, RequiereEmpaque, CostoEmpaque, FechaCreacion)
+INSERT INTO Recetas (Nombre, Descripcion, PesoProducto, CategoriaId, DificultadId, EmpaqueId, FechaCreacion)
 SELECT 'Barras de granola de arroz soplado con naranja confitada',
        'Barras individuales en molde de silicona: arroz soplado, frutos secos tostados, chocolate Santillana y cáscara de naranja confitada. Ligante de miel + sirope del confitado reducido a punto de bola blanda.',
        30.00,
        (SELECT Id FROM Categorias WHERE Nombre = 'Otros'),
        (SELECT Id FROM Dificultades WHERE Nombre = 'Fácil'),
-       0,
        NULL,
        datetime('now')
 WHERE NOT EXISTS (

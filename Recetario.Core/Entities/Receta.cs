@@ -19,11 +19,13 @@ public class Receta
     public int DificultadId { get; set; }
     public Dificultad? Dificultad { get; set; }
 
-    /// <summary>Si es true, se suma CostoEmpaque al costo final.</summary>
-    public bool RequiereEmpaque { get; set; }
-
-    /// <summary>Solo aplica si RequiereEmpaque = true.</summary>
-    public decimal? CostoEmpaque { get; set; }
+    /// <summary>
+    /// Empaque del catálogo (caja de 6, bolsa individual...).
+    /// Null = no requiere empaque. El cálculo de cuántas cajas
+    /// (Ceiling de pax / UnidadesPorEmpaque) lo hace la calculadora de costos.
+    /// </summary>
+    public int? EmpaqueId { get; set; }
+    public Empaque? Empaque { get; set; }
 
     public DateTime FechaCreacion { get; set; }
 

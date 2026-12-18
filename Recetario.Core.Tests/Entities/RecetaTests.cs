@@ -21,12 +21,12 @@ public class RecetaTests
     }
 
     [Fact]
-    public void Receta_Nueva_NoRequiereEmpaque()
+    public void Receta_Nueva_NoTieneEmpaque()
     {
         var receta = new Receta();
 
-        Assert.False(receta.RequiereEmpaque);
-        Assert.Null(receta.CostoEmpaque);
+        Assert.Null(receta.EmpaqueId);
+        Assert.Null(receta.Empaque);
     }
 
     [Fact]

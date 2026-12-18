@@ -121,6 +121,32 @@ namespace Recetario.Infrastructure.Migrations
                     b.ToTable("Dificultades");
                 });
 
+            modelBuilder.Entity("Recetario.Core.Empaque", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Costo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PorcentajeManejo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UnidadesPorEmpaque")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Empaques");
+                });
+
             modelBuilder.Entity("Recetario.Core.Fuente", b =>
                 {
                     b.Property<int>("Id")
@@ -203,14 +229,13 @@ namespace Recetario.Infrastructure.Migrations
                     b.Property<int>("CategoriaId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal?>("CostoEmpaque")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Descripcion")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("DificultadId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("EmpaqueId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("FechaCreacion")
@@ -224,14 +249,13 @@ namespace Recetario.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("RequiereEmpaque")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CategoriaId");
 
                     b.HasIndex("DificultadId");
+
+                    b.HasIndex("EmpaqueId");
 
                     b.ToTable("Recetas");
                 });
@@ -362,9 +386,16 @@ namespace Recetario.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Recetario.Core.Empaque", "Empaque")
+                        .WithMany()
+                        .HasForeignKey("EmpaqueId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Categoria");
 
                     b.Navigation("Dificultad");
+
+                    b.Navigation("Empaque");
                 });
 
             modelBuilder.Entity("Recetario.Core.RecetaIngrediente", b =>

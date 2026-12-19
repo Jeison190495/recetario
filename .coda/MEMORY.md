@@ -6,12 +6,13 @@ Do not duplicate instructions already captured in `AGENTS.md`.
 ## Stable User Preferences
 
 ## Stable Project Preferences
-
+- TODOs para Jeison en ViewModels: NO dejar el código de la solución en el comentario. Decir QUÉ hay que hacer de forma explícita pero sin dar el código exacto (ej: "carga la lista de dificultades desde servicioCatalogos"), para que él piense la implementación. Excepciones: sí mostrar cómo se navega (rutas Shell, "..") y cómo se llama un método con parámetros (metodo(param1, param2)) cuando no los conozca.
 ## Important Decisions
 - Entidad Empaque creada (2026-12-18): Receta usa EmpaqueId/Empaque (null = sin empaque) en vez de RequiereEmpaque/CostoEmpaque; Empaque tiene Nombre, UnidadesPorEmpaque, Costo, PorcentajeManejo. Migración AgregaEmpaque aplicada. Empaque NO se siembra en DbSeeder (decisión de Jeison, por ahora).
 ## Learned Facts
 - Fórmula de costos confirmada con la hoja de Jeison (captura Screenshot_20261204_204337.png): materia prima por unidad (regla de 3 por ingrediente) → merma 10% sobre MP → + mano de obra fija/unidad → ganancia % sobre (MP+merma+MO) → + empaque DESPUÉS de ganancia (solo recuperación, Ceiling de cajas) → total unidad × pax. Caso referencia: 77 + 7.7 + 42.35 = 127.05 × 1.8 = 228.69/unidad; ×15 pax = 3.430,35.
 - No hay .sln en la raíz del repo: compilar/probar por proyecto (dotnet build/test Recetario.Core/...csproj). Migraciones EF: `dotnet ef migrations add <Nombre> --project Recetario.Infrastructure --startup-project Recetario.Infrastructure` (hay design-time factory).
+- CRUD de recetas (Plan 03) COMPLETO (2026-12-18): Jeison implementó los 9 comandos [RelayCommand] de los 3 ViewModels (Lista/Detalle/Editar); build 0 errores y 22/22 tests pasan. Lecciones que ya domina: async Task + await (no Task.CompletedTask suelto), asignar a propiedades PascalCase no a campos generados, servicios síncronos se llaman sin await, y null-check antes de usar la receta en CargarDatosAsync.
 ## Known Gotchas
 - Gotcha ConversionService: compara unidades por Id (no inventar `new Unidad { Id = 1 }`, pasar las instancias reales del catálogo) y su Validar exige navegaciones UnidadOrigen/UnidadDestino cargadas, no solo los Ids — también en los tests.
 ## Source-of-Truth Pointers

@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using Recetario.App.Servicios;
+using Recetario.App.ViewModels;
 using Recetario.Infrastructure;
 
 namespace Recetario.App;
@@ -27,6 +29,18 @@ public static class MauiProgram
 		// Inyeccion de dependencias de la bd usando SQLite (EF Core) con el path creado
 		builder.Services.AddDbContext<RecetarioDbContext>(options =>
 			options.UseSqlite($"Data Source={dbPath}"));
+
+		// Servicios de aplicación: CRUD de recetas y catálogos para los selects.
+		builder.Services.AddSingleton<ServicioRecetas>();
+		builder.Services.AddSingleton<ServicioCatalogos>();
+
+		// ViewModels y páginas (para que el DI las construya con sus dependencias).
+		builder.Services.AddSingleton<ListaRecetasViewModel>();
+		builder.Services.AddSingleton<DetalleRecetaViewModel>();
+		builder.Services.AddSingleton<EditarRecetaViewModel>();
+		builder.Services.AddTransient<Vistas.ListaRecetasPage>();
+		builder.Services.AddTransient<Vistas.DetalleRecetaPage>();
+		builder.Services.AddTransient<Vistas.EditarRecetaPage>();
 
 		// ============================================================
 		// ARRANQUE DE LA BD: migrar + sembrar

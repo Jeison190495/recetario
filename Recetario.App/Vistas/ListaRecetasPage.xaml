@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Recetario.App.ViewModels"
+             xmlns:entidades="clr-namespace:Recetario.Core;assembly=Recetario.Core"
+             x:Class="Recetario.App.Vistas.ListaRecetasPage"
+             Title="Mis recetas">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- Búsqueda: al pulsar "buscar" del teclado, ejecuta CargarRecetasCommand -->
+        <SearchBar Grid.Row="0"
+                   Placeholder="Buscar receta por nombre..."
+                   Text="{Binding TextoBusqueda}"
+                   SearchCommand="{Binding CargarRecetasCommand}" />
+
+        <!-- Lista de recetas -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Recetas}"
+                        SelectionMode="None"
+                        EmptyView="{Binding MensajeVacio}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="entidades:Receta">
+                    <Border StrokeThickness="1"
+                            Stroke="LightGray"
+                            Padding="12"
+                            Margin="0,0,0,8">
+                        <Border.GestureRecognizers>
+                            <!-- El comando vive en el ViewModel de la página, no en la Receta:
+                                 por eso el Source apunta al ancestro del tipo ListaRecetasViewModel -->
+                            <TapGestureRecognizer
+                                Command="{Binding AbrirRecetaCommand, Source={RelativeSource AncestorType={x:Type viewmodels:ListaRecetasViewModel}}}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Nombre}"
+                                   FontSize="18"
+                                   FontAttributes="Bold" />
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="{Binding Categoria.Nombre}"
+                                       FontSize="14"
+                                       TextColor="Gray" />
+                                <Label Text="{Binding Descripcion}"
+                                       FontSize="13"
+                                       TextColor="Gray"
+                                       LineBreakMode="TailTruncation" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Botón nueva receta -->
+        <Button Grid.Row="2"
+                Text="+ Nueva receta"
+                Command="{Binding NuevaRecetaCommand}" />
+    </Grid>
+</ContentPage>

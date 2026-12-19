@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Recetario.App.Vistas.EditarRecetaPage"
+             Title="{Binding TituloPantalla}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14" MaximumWidthRequest="600">
+
+            <Label Text="{Binding TituloPantalla}" FontSize="24" FontAttributes="Bold" />
+
+            <!-- Nombre -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Nombre *" FontAttributes="Bold" />
+                <Entry Placeholder="Ej. Brownie de nuez"
+                       Text="{Binding Nombre}" />
+            </VerticalStackLayout>
+
+            <!-- Descripción -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Descripción" FontAttributes="Bold" />
+                <Editor Placeholder="Notas sobre la receta (opcional)"
+                        Text="{Binding Descripcion}"
+                        AutoSize="TextChanges"
+                        MinimumHeightRequest="60" />
+            </VerticalStackLayout>
+
+            <!-- Peso por unidad -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Peso por unidad (gramos) *" FontAttributes="Bold" />
+                <Entry Placeholder="Ej. 250"
+                       Keyboard="Numeric"
+                       Text="{Binding PesoProducto}" />
+            </VerticalStackLayout>
+
+            <!-- Categoría -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Categoría *" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Categorias}"
+                        SelectedItem="{Binding CategoriaSeleccionada}"
+                        ItemDisplayBinding="{Binding Nombre}"
+                        Title="Elige una categoría" />
+            </VerticalStackLayout>
+
+            <!-- Dificultad -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Dificultad *" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Dificultades}"
+                        SelectedItem="{Binding DificultadSeleccionada}"
+                        ItemDisplayBinding="{Binding Nombre}" />
+            </VerticalStackLayout>
+
+            <!-- Empaque (opcional) -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Empaque" FontAttributes="Bold" />
+                <Picker ItemsSource="{Binding Empaques}"
+                        SelectedItem="{Binding EmpaqueSeleccionado}"
+                        ItemDisplayBinding="{Binding Nombre}"
+                        Title="Opcional: sin empaque" />
+            </VerticalStackLayout>
+
+            <!-- Acciones -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="Cancelar"
+                        Command="{Binding CancelarCommand}" />
+                <Button Grid.Column="1"
+                        Text="Guardar"
+                        Command="{Binding GuardarCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

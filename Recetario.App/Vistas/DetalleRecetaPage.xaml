@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:entidades="clr-namespace:Recetario.Core;assembly=Recetario.Core"
+             x:Class="Recetario.App.Vistas.DetalleRecetaPage"
+             Title="{Binding Titulo}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Cabecera -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Titulo}" FontSize="24" FontAttributes="Bold" />
+                <Label Text="{Binding Descripcion}"
+                       FontSize="14"
+                       TextColor="Gray" />
+                <Label Text="{Binding PesoProducto}"
+                       FontSize="14"
+                       FontAttributes="Italic" />
+              </VerticalStackLayout>
+
+            <!-- Ingredientes: una sección por fuente (libro, internet, propia...) -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Fuentes}" Spacing="12">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="entidades:Fuente">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding Nombre, StringFormat='📋 {0}'}"
+                                   FontSize="18"
+                                   FontAttributes="Bold" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Ingredientes}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="entidades:RecetaIngrediente">
+                                        <Label FontSize="15">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="• {0} {1} de {2}">
+                                                    <Binding Path="Cantidad" />
+                                                    <Binding Path="Unidad.Nombre" />
+                                                    <Binding Path="Ingrediente.Nombre" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Pasos -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Procesos}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="entidades:Proceso">
+                        <Label Text="{Binding Descripcion, StringFormat='{0}. {1}'}" FontSize="15" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Acciones -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="Editar"
+                        Command="{Binding EditarRecetaCommand}" />
+                <Button Grid.Column="1"
+                        Text="Eliminar"
+                        Command="{Binding EliminarRecetaCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

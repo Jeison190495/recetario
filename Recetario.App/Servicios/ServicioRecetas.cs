@@ -34,8 +34,9 @@ public class ServicioRecetas(RecetarioDbContext db)
     public List<Receta> ListarRecetas(string? textoBusqueda = null)
     {
         var consulta = db.Recetas
+            .AsNoTracking()
             .Include(r => r.Categoria)
-            .AsQueryable();
+            .AsQueryable(); // no necesitamos que EF haga seguimiento de cambios, solo lectura
 
         if (!string.IsNullOrWhiteSpace(textoBusqueda))
             consulta = consulta.Where(r => r.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
@@ -47,6 +48,7 @@ public class ServicioRecetas(RecetarioDbContext db)
     public Receta? ObtenerPorId(int id)
     {
         return db.Recetas
+            .AsNoTracking()
             .Include(r => r.Categoria)
             .Include(r => r.Dificultad)
             .Include(r => r.Empaque)

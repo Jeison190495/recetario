@@ -36,8 +36,8 @@ public static class MauiProgram
 
 		// ViewModels y páginas (para que el DI las construya con sus dependencias).
 		builder.Services.AddSingleton<ListaRecetasViewModel>();
-		builder.Services.AddSingleton<DetalleRecetaViewModel>();
-		builder.Services.AddSingleton<EditarRecetaViewModel>();
+		builder.Services.AddTransient<DetalleRecetaViewModel>();
+		builder.Services.AddTransient<EditarRecetaViewModel>();
 		builder.Services.AddTransient<Vistas.ListaRecetasPage>();
 		builder.Services.AddTransient<Vistas.DetalleRecetaPage>();
 		builder.Services.AddTransient<Vistas.EditarRecetaPage>();

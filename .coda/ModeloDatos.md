@@ -18,13 +18,26 @@
 | PesoProducto | decimal | peso final por unidad (g) |
 | CategoriaId | int (FK → Categoria) | |
 | DificultadId | int (FK → Dificultad) | |
-| RequiereEmpaque | bool | si es true, se suma CostoEmpaque al costo final |
-| CostoEmpaque | decimal? | solo aplica si RequiereEmpaque = true |
+| EmpaqueId | int? (FK → Empaque) | null = la receta no requiere empaque — **cambio 2026-12-18**, migración `AgregaEmpaque` |
 | FechaCreacion | DateTime | auditoría |
 
-Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`.
+Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`, `Empaque`.
 
 > La imagen NO va en la tabla (ver decisión de imagen más abajo).
+
+### Empaque (catálogo — agregado 2026-12-18, migración `AgregaEmpaque`)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| Nombre | string | ej. "caja de 6 macarons", "bolsa individual" |
+| UnidadesPorEmpaque | int | cuántas unidades caben (6, 12, 24...) |
+| Costo | decimal | precio de la caja/bolsa en sí |
+| PorcentajeManejo | decimal | % extra por manejo/transporte (ej. 5 o 10) |
+
+> La calculadora de costos calcula las **cajas completas** con `Ceiling(pax /
+> UnidadesPorEmpaque)` y suma el empaque **después** de la ganancia (es solo
+> recuperación, no ganancia). Por ahora **no se siembra en DbSeeder** (decisión
+> de Jeison): se cargarán empaques reales cuando exista la UI.
 
 ### Categoria (catálogo)
 | Campo | Tipo |

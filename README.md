@@ -109,13 +109,13 @@ Dependencias: `App → Infrastructure → Core`.
 - [x] Solución creada: 3 proyectos (App, Core, Infrastructure)
 - [x] Modelo de datos diseñado y aprobado → [`ModeloDatos.md`](ModeloDatos.md)
 - [x] Entidades C# en Core (11 entidades en `Recetario.Core/Entities/`)
-- [x] Proyecto de pruebas `Recetario.Core.Tests` (xUnit) — 12/12 en verde
+- [x] Proyecto de pruebas `Recetario.Core.Tests` (xUnit) — 33/33 en verde
 - [x] Documentación interna en `.coda/` (arquitectura, convenciones, agentes, planes)
-- [ ] Referencias entre proyectos conectadas (App→Infra→Core)
-- [ ] DbContext + paquete EF Core SQLite en Infrastructure
-- [ ] Primera migración y prueba de creación de BD
-- [ ] CRUD de recetas (núcleo del recetario)
-- [ ] Módulo de costos
+- [x] Referencias entre proyectos conectadas (App→Infra→Core)
+- [x] DbContext + paquete EF Core SQLite en Infrastructure
+- [x] Primera migración y prueba de creación de BD
+- [x] CRUD de recetas (núcleo del recetario)
+- [x] Módulo de costos (motor + suite de 10 pruebas)
 - [ ] Comparación de fuentes
 - [ ] Reformulación de fórmulas
 

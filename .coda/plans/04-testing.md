@@ -49,6 +49,11 @@ Recetario.Core.Tests/
 > Estado 2026-12-18: 22/22 pruebas en verde. Pendiente en costos: 10 casos
 > adicionales (validaciones fail-fast, cajas completas con Ceiling, ganancia
 > sin empaque, renglones suman ~100%) — asignados a Jeison como práctica.
+> **✅ Completado 2026-12-19: 32/32 en verde.** Jeison escribió el test de
+> pax=0 (aprendió `Assert.Throws` y fail-fast); Coda aportó el refactor del
+> escenario base (`CrearEscenarioBase()`) y los 9 restantes. Hallazgo: la
+> calculadora solo redondea PrecioPorUnidad y TotalPax — los renglones
+> intermedios (EmpaquePorUnidad etc.) viajan sin redondear.
 
 ## Agentes involucrados
 

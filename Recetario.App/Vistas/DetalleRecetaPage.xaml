@@ -2,6 +2,8 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:entidades="clr-namespace:Recetario.Core;assembly=Recetario.Core"
+             xmlns:calculo="clr-namespace:Recetario.Core.Calculo;assembly=Recetario.Core"
+             xmlns:vm="clr-namespace:Recetario.App.ViewModels"
              x:Class="Recetario.App.Vistas.DetalleRecetaPage"
              Title="{Binding Titulo}">
 
@@ -45,6 +47,40 @@
                         </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Fórmula: toggle Panadero/Pastelero + % por ingrediente -->
+            <VerticalStackLayout Spacing="8">
+                <Picker Title="Tipo de porcentaje"
+                        ItemsSource="{Binding VistasDisponibles}"
+                        SelectedIndex="{Binding IndiceVistaSeleccionada}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Formulas}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FormulaFuenteVista">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding NombreFuente, StringFormat='🧮 {0}'}"
+                                       FontSize="16"
+                                       FontAttributes="Bold" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Renglones}" Spacing="2">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="calculo:RenglonFormula">
+                                            <Label FontSize="15">
+                                                <Label.Text>
+                                                    <MultiBinding StringFormat="• {0}: {1} g — {2} %">
+                                                        <Binding Path="NombreIngrediente" />
+                                                        <Binding Path="Gramos" />
+                                                        <Binding Path="Porcentaje" />
+                                                    </MultiBinding>
+                                                </Label.Text>
+                                            </Label>
+                                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <!-- Pasos -->

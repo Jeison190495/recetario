@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 
 # coda
 .coda/tmp
+
+# scripts
+*.sh

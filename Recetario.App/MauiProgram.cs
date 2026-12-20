@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using Recetario.App.Servicios;
 using Recetario.App.ViewModels;
+using Recetario.Core;
+using Recetario.Core.Calculo;
 using Recetario.Infrastructure;
 
 namespace Recetario.App;
@@ -33,6 +35,29 @@ public static class MauiProgram
 		// Servicios de aplicación: CRUD de recetas y catálogos para los selects.
 		builder.Services.AddSingleton<ServicioRecetas>();
 		builder.Services.AddSingleton<ServicioCatalogos>();
+
+		// Motor de fórmulas: necesita ConversionService armado con las
+		// conversiones del catálogo y la unidad gramo (base de masa).
+		// Se construye UNA vez al arrancar (después del Seed) porque lee la BD.
+		builder.Services.AddSingleton(sp =>
+		{
+			// sp = el contenedor de dependencias; pide lo que necesitas.
+			using var scope = sp.CreateScope();
+			RecetarioDbContext db = scope.ServiceProvider.GetRequiredService<RecetarioDbContext>();
+
+			List<ConversionUnidad> conversiones = db.ConversionesUnidad
+				.Include(c => c.UnidadOrigen)
+				.Include(c => c.UnidadDestino)
+				.AsNoTracking()
+				.ToList();
+
+			ConversionService servicioConversiones = new ConversionService(conversiones);
+
+			// La unidad base de masa es "gr" (así la siembra DbSeeder).
+			Unidad gramo = db.UnidadesMedida.First(u => u.Nombre == "gr");
+
+			return new ServicioFormulas(servicioConversiones, gramo);
+		});
 
 		// ViewModels y páginas (para que el DI las construya con sus dependencias).
 		builder.Services.AddSingleton<ListaRecetasViewModel>();

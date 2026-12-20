@@ -1,7 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Diagnostics;
 using Recetario.App.Servicios;
 using Recetario.Core;
+using Recetario.Core.Calculo;
 
 namespace Recetario.App.ViewModels;
 
@@ -13,6 +15,7 @@ namespace Recetario.App.ViewModels;
 public partial class DetalleRecetaViewModel : ViewModelBase
 {
     private readonly ServicioRecetas servicioRecetas;
+    private readonly ServicioFormulas servicioFormulas;
 
     // ============================================================
     // PROPIEDADES QUE LA PANTALLA MUESTRA
@@ -42,9 +45,37 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     [ObservableProperty]
     private List<Proceso> procesos = [];
 
-    public DetalleRecetaViewModel(ServicioRecetas servicioRecetas)
+    // ============================================================
+    // FÓRMULAS (toggle Panadero / Pastelero)
+    // ============================================================
+
+    /// <summary>
+    /// Fórmula por fuente, ya calculada según la vista activa.
+    /// Vacía = no se ha calculado nada todavía (el usuario no tocó el toggle).
+    /// </summary>
+    [ObservableProperty]
+    private List<FormulaFuenteVista> formulas = [];
+
+    /// <summary>
+    /// Vista activa: "Panadero" (% sobre el primer ingrediente) o "Pastelero"
+    /// (% del total). El Picker de la pantalla se llena con estos dos textos.
+    /// </summary>
+    public List<string> VistasDisponibles { get; } = ["Panadero 🍞", "Pastelero 🎂"];
+
+    /// <summary>Índice seleccionado en el picker; al cambiar, recalcula.</summary>
+    [ObservableProperty]
+    private int indiceVistaSeleccionada;
+
+    /// <summary>Al cambiar el toggle, recalcula la fórmula con la nueva vista.</summary>
+    partial void OnIndiceVistaSeleccionadaChanged(int value)
+    {
+        CalcularFormulas();
+    }
+
+    public DetalleRecetaViewModel(ServicioRecetas servicioRecetas, ServicioFormulas servicioFormulas)
     {
         this.servicioRecetas = servicioRecetas;
+        this.servicioFormulas = servicioFormulas;
     }
 
     /// <summary>Cuando llega el Id por navegación, carga la receta.</summary>
@@ -90,6 +121,41 @@ public partial class DetalleRecetaViewModel : ViewModelBase
         Procesos = receta.Procesos.OrderBy(p => p.Orden).ToList();
         PesoProducto = $"{receta.PesoProducto} g por unidad";
 
+        // Si el toggle ya tenía una vista elegida, recalcular con los datos nuevos.
+        CalcularFormulas();
+    }
+
+    /// <summary>
+    /// Calcula la fórmula de cada fuente con la vista activa del toggle.
+    /// Si algo falla (ej. un ingrediente en "und" que no se puede convertir a
+    /// gramos), deja Formulas vacía y muestra el error — no tumba la pantalla.
+    /// </summary>
+    private void CalcularFormulas()
+    {
+        List<FormulaFuenteVista> resultado = new List<FormulaFuenteVista>();
+
+        foreach (Fuente fuente in Fuentes)
+        {
+            try
+            {
+                List<RenglonFormula> renglones = IndiceVistaSeleccionada == 0
+                    ? servicioFormulas.CalcularVistaPanadero(fuente)
+                    : servicioFormulas.CalcularVistaPastelero(fuente);
+
+                resultado.Add(new FormulaFuenteVista
+                {
+                    NombreFuente = fuente.Nombre,
+                    Renglones = renglones
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                // Fuente problemática: se omite y se avisa (no tumba la pantalla).
+                Debug.WriteLine($"Fórmula omitida para '{fuente.Nombre}': {ex.Message}");
+            }
+        }
+
+        Formulas = resultado;
     }
     /// <summary>
     /// Botón "Editar": navega a la pantalla de edición con el Id actual.

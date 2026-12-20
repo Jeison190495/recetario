@@ -35,6 +35,7 @@ public static class MauiProgram
 		// Servicios de aplicación: CRUD de recetas y catálogos para los selects.
 		builder.Services.AddSingleton<ServicioRecetas>();
 		builder.Services.AddSingleton<ServicioCatalogos>();
+		builder.Services.AddSingleton<ServicioIngredientes>();
 
 		// Motor de fórmulas: necesita ConversionService armado con las
 		// conversiones del catálogo y la unidad gramo (base de masa).
@@ -66,6 +67,14 @@ public static class MauiProgram
 		builder.Services.AddTransient<Vistas.ListaRecetasPage>();
 		builder.Services.AddTransient<Vistas.DetalleRecetaPage>();
 		builder.Services.AddTransient<Vistas.EditarRecetaPage>();
+
+		// Bienvenida + módulo de ingredientes.
+		builder.Services.AddSingleton<BienvenidaViewModel>();
+		builder.Services.AddTransient<IngredientesViewModel>();
+		builder.Services.AddTransient<EditarIngredienteViewModel>();
+		builder.Services.AddTransient<Vistas.BienvenidaPage>();
+		builder.Services.AddTransient<Vistas.IngredientesPage>();
+		builder.Services.AddTransient<Vistas.EditarIngredientePage>();
 
 		// ============================================================
 		// ARRANQUE DE LA BD: migrar + sembrar

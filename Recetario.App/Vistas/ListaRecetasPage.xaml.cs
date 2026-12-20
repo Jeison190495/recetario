@@ -14,4 +14,17 @@ public partial class ListaRecetasPage : ContentPage
         InitializeComponent();
         BindingContext = viewModel;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Al volver de crear/editar una receta, Shell muestra esta misma
+        // página (ya estaba en el stack) y NO la vuelve a crear, así que
+        // sin esto la lista quedaría desactualizada.
+        if (BindingContext is ListaRecetasViewModel viewModel)
+        {
+            viewModel.CargarRecetasCommand.Execute(null);
+        }
+    }
 }

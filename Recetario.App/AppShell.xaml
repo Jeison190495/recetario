@@ -7,6 +7,13 @@
     xmlns:vistas="clr-namespace:Recetario.App.Vistas"
     Title="Recetario.App">
 
+    <!-- Pantalla inicial: bienvenida (hub con los 3 accesos) -->
+    <ShellContent
+        Title="Recetario"
+        ContentTemplate="{DataTemplate vistas:BienvenidaPage}"
+        Route="Bienvenida" />
+
+    <!-- Lista de recetas (antes era la inicial; ahora se abre desde la bienvenida) -->
     <ShellContent
         Title="Mis recetas"
         ContentTemplate="{DataTemplate vistas:ListaRecetasPage}"

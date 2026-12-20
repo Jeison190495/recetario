@@ -64,6 +64,13 @@ public partial class EditarRecetaViewModel : ViewModelBase
     {
         this.servicioRecetas = servicioRecetas;
         this.servicioCatalogos = servicioCatalogos;
+
+        // OJO: CargarDatos solo se dispara cuando llega el "id" por navegación
+        // (QueryProperty). Al crear una receta NUEVA no llega ningún id,
+        // así que sin esto los Pickers quedarían vacíos.
+        Categorias = servicioCatalogos.ListarCategorias();
+        Dificultades = servicioCatalogos.ListarDificultades();
+        Empaques = servicioCatalogos.ListarEmpaques();
     }
 
     partial void OnRecetaIdChanged(int value)

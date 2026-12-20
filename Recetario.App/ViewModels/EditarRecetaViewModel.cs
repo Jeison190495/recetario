@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Recetario.App.Servicios;
@@ -11,7 +12,7 @@ namespace Recetario.App.ViewModels;
 /// desde el detalle, por ahora este formulario solo maneja la cabecera.
 /// </summary>
 [QueryProperty(nameof(RecetaId), "id")]
-public partial class EditarRecetaViewModel : ObservableObject
+public partial class EditarRecetaViewModel : ViewModelBase
 {
     private readonly ServicioRecetas servicioRecetas;
     private readonly ServicioCatalogos servicioCatalogos;
@@ -119,12 +120,60 @@ public partial class EditarRecetaViewModel : ObservableObject
     [RelayCommand]
     private async Task GuardarAsync()
     {
+        await EjecutarSeguroAsync(GuardarInternoAsync);
+    }
+
+    private async Task GuardarInternoAsync()
+    {
+
+        List<string> errores = new List<string>();
+        if (Nombre.Length > 100)
+        {
+            errores.Add("El nombre no puede superar los 100 caracteres.");
+        }
+        if (string.IsNullOrWhiteSpace(Nombre))
+        {
+            errores.Add("El nombre es obligatorio.");
+        }
+
+        if (Descripcion.Length > 500)
+        {
+            errores.Add("La descripción no puede superar los 500 caracteres.");
+        }
+        // El peso se intenta parsear 2 veces:
+        // 1. Con la cultura del dispositivo (en español acepta "1,5").
+        // 2. Si falla, con cultura invariante (acepta "1.5" con punto decimal).
+        // Así el usuario puede escribir con coma o punto y siempre sale el mismo número.
+        if (!decimal.TryParse(PesoProducto, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal peso))
+        {
+            if (!decimal.TryParse(PesoProducto, NumberStyles.Number, CultureInfo.InvariantCulture, out peso))
+            {
+                errores.Add("El peso del producto debe ser un número válido.");
+            }
+        }
+
+        if (CategoriaSeleccionada == null)
+        {
+            errores.Add("Debe seleccionar una categoría.");
+        }
+        if (DificultadSeleccionada == null)
+        {
+            errores.Add("Debe seleccionar una dificultad.");
+        }
+
+        if (errores.Count > 0)
+        {
+            await Shell.Current.DisplayAlertAsync("Errores", string.Join("\n", errores), "OK");
+            return;
+        }
+
+
         // TODO(Jeison): implementar.
         // 1. Armar la entidad:
         Receta receta = Receta ?? new Receta();
         receta.Nombre = Nombre.Trim();
         receta.Descripcion = string.IsNullOrWhiteSpace(Descripcion) ? null : Descripcion.Trim();
-        receta.PesoProducto = decimal.TryParse(PesoProducto, out decimal peso) ? peso : 0;
+        receta.PesoProducto = peso;
         receta.CategoriaId = CategoriaSeleccionada?.Id ?? 0;
         receta.DificultadId = DificultadSeleccionada?.Id ?? 0;
         receta.EmpaqueId = EmpaqueSeleccionado?.Id;   // null = sin empaque
@@ -140,7 +189,7 @@ public partial class EditarRecetaViewModel : ObservableObject
         }
         else
         {
-            await Shell.Current.DisplayAlert("Errores", string.Join("\n", resultado.Errores), "OK");
+            await Shell.Current.DisplayAlertAsync("Errores", string.Join("\n", resultado.Errores), "OK");
         }
     }
 

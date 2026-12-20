@@ -10,7 +10,7 @@ namespace Recetario.App.ViewModels;
 /// Recibe el Id desde la navegación (QueryProperty) y carga la receta completa.
 /// </summary>
 [QueryProperty(nameof(RecetaId), "id")]
-public partial class DetalleRecetaViewModel : ObservableObject
+public partial class DetalleRecetaViewModel : ViewModelBase
 {
     private readonly ServicioRecetas servicioRecetas;
 
@@ -63,6 +63,11 @@ public partial class DetalleRecetaViewModel : ObservableObject
     [RelayCommand]
     private async Task CargarRecetaAsync()
     {
+        await EjecutarSeguroAsync(CargarRecetaSeguroAsync);
+    }
+
+    private async Task CargarRecetaSeguroAsync()
+    {
         // TODO(Jeison): implementar.
         // 1. var receta = servicioRecetas.ObtenerPorId(RecetaId);
         Receta? receta = servicioRecetas.ObtenerPorId(RecetaId);
@@ -75,7 +80,7 @@ public partial class DetalleRecetaViewModel : ObservableObject
         // 3. Si no: Receta = receta; y llenar Titulo, Descripcion, PesoProducto,
         Receta = receta;
         Titulo = $"{receta.Nombre} ({receta.Categoria?.Nombre})";
-        Descripcion = receta.Descripcion;
+        Descripcion = receta.Descripcion ?? string.Empty;
         PesoProducto = $"{receta.PesoProducto} g por unidad";
 
         //    Fuentes y Procesos con los datos de la receta.
@@ -86,7 +91,6 @@ public partial class DetalleRecetaViewModel : ObservableObject
         PesoProducto = $"{receta.PesoProducto} g por unidad";
 
     }
-
     /// <summary>
     /// Botón "Editar": navega a la pantalla de edición con el Id actual.
     /// </summary>
@@ -105,12 +109,16 @@ public partial class DetalleRecetaViewModel : ObservableObject
     [RelayCommand]
     private async Task EliminarRecetaAsync()
     {
+        await EjecutarSeguroAsync(EliminarRecetaSeguroAsync);
+    }
+    private async Task EliminarRecetaSeguroAsync()
+    {
         // TODO(Jeison): implementar.
         // 1. Confirmar con el usuario:
         //      bool confirma = await Shell.Current.DisplayAlert(
         //          "Eliminar receta", "¿Seguro que quieres eliminarla? No se puede deshacer.",
         //          "Sí, eliminar", "Cancelar");
-        bool confirma = await Shell.Current.DisplayAlert(
+        bool confirma = await Shell.Current.DisplayAlertAsync(
             "Eliminar receta", "¿Seguro que quieres eliminarla? No se puede deshacer.",
             "Sí, eliminar", "Cancelar");
         // 2. Si confirma: var resultado = servicioRecetas.Eliminar(RecetaId);
@@ -125,9 +133,8 @@ public partial class DetalleRecetaViewModel : ObservableObject
             else
             {
                 //    Si no → mostrar resultado.Errores con DisplayAlert.
-                await Shell.Current.DisplayAlert("Error", string.Join("\n", resultado.Errores), "OK");
+                await Shell.Current.DisplayAlertAsync("Error", string.Join("\n", resultado.Errores), "OK");
             }
         }
-
     }
 }

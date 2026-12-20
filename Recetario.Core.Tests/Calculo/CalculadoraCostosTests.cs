@@ -165,7 +165,7 @@ public class CalculadoraCostosTests
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
-    public void Calcular_PaxCero_LanzaArgumentException(int pax)
+    public void Calcular_PaxInvalido_LanzaArgumentException(int pax)
     {
         var (calculadora, receta, fuente, conceptos) = CrearEscenarioBase();
 

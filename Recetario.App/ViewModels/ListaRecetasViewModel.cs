@@ -9,7 +9,7 @@ namespace Recetario.App.ViewModels;
 /// Pantalla principal: lista de recetas con búsqueda por nombre.
 /// Los comandos (lo que ejecutan los botones) los escribe Jeison.
 /// </summary>
-public partial class ListaRecetasViewModel : ObservableObject
+public partial class ListaRecetasViewModel : ViewModelBase
 {
     private readonly ServicioRecetas servicioRecetas;
 
@@ -45,6 +45,10 @@ public partial class ListaRecetasViewModel : ObservableObject
     /// </summary>
     [RelayCommand]
     private async Task CargarRecetasAsync()
+    {
+        await EjecutarSeguroAsync(CargarRecetasSeguroAsync);
+    }
+    private async Task CargarRecetasSeguroAsync()
     {
         // TODO(Jeison): implementar.
         // 1. Pide a servicioRecetas la lista de recetas filtrada por TextoBusqueda.

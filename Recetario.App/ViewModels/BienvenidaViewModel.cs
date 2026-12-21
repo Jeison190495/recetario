@@ -39,4 +39,11 @@ public partial class BienvenidaViewModel : ViewModelBase
     {
         await Shell.Current.GoToAsync("ingredientes");
     }
+
+    /// <summary>Abre la pantalla de fuentes registradas.</summary>
+    [RelayCommand]
+    private async Task IrAFuentesAsync()
+    {
+        await Shell.Current.GoToAsync("fuentes");
+    }
 }

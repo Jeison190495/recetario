@@ -32,6 +32,10 @@ public static class MauiProgram
 		builder.Services.AddDbContext<RecetarioDbContext>(options =>
 			options.UseSqlite($"Data Source={dbPath}"));
 
+		// Fábrica de runtime: para ViewModels que necesitan crear su propio
+		// DbContext (ej. la calculadora de costos). Usa la MISMA ruta de la app.
+		builder.Services.AddSingleton(new RecetarioDbContextOptionsFactory(dbPath));
+
 		// Servicios de aplicación: CRUD de recetas y catálogos para los selects.
 		builder.Services.AddSingleton<ServicioRecetas>();
 		builder.Services.AddSingleton<ServicioCatalogos>();
@@ -71,6 +75,8 @@ public static class MauiProgram
 		// Bienvenida + módulo de ingredientes.
 		builder.Services.AddSingleton<BienvenidaViewModel>();
 		builder.Services.AddTransient<IngredientesViewModel>();
+		builder.Services.AddTransient<FuentesViewModel>();
+		builder.Services.AddTransient<Vistas.FuentesPage>();
 		builder.Services.AddTransient<EditarIngredienteViewModel>();
 		builder.Services.AddTransient<Vistas.BienvenidaPage>();
 		builder.Services.AddTransient<Vistas.IngredientesPage>();

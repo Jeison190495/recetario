@@ -1,7 +1,7 @@
 # 💡 Recetario de Pastelería — App Android (.NET MAUI)
 
-> Estado: **En desarrollo** — entidades creadas, proyecto de pruebas en verde,
-> siguiente paso: persistencia (EF Core SQLite).
+> Estado: **En desarrollo** — CRUD, fórmulas, costos y comparación de fuentes
+> funcionando en la app; pendiente: empaques en UI y reformulación.
 > Rol de Jeison: dueño del producto y del conocimiento de dominio (pastelería).
 > Escribe el código él mismo; Coda guía y revisa.
 > 📐 Fuente de verdad del modelo: [`.coda/ModeloDatos.md`](.coda/ModeloDatos.md)
@@ -109,14 +109,18 @@ Dependencias: `App → Infrastructure → Core`.
 - [x] Solución creada: 3 proyectos (App, Core, Infrastructure)
 - [x] Modelo de datos diseñado y aprobado → [`ModeloDatos.md`](ModeloDatos.md)
 - [x] Entidades C# en Core (11 entidades en `Recetario.Core/Entities/`)
-- [x] Proyecto de pruebas `Recetario.Core.Tests` (xUnit) — 33/33 en verde
+- [x] Proyecto de pruebas `Recetario.Core.Tests` (xUnit) — 39/39 en verde
 - [x] Documentación interna en `.coda/` (arquitectura, convenciones, agentes, planes)
 - [x] Referencias entre proyectos conectadas (App→Infra→Core)
 - [x] DbContext + paquete EF Core SQLite en Infrastructure
 - [x] Primera migración y prueba de creación de BD
 - [x] CRUD de recetas (núcleo del recetario)
 - [x] Módulo de costos (motor + suite de 10 pruebas)
-- [ ] Comparación de fuentes
+- [x] Módulo de fórmulas (baker's percentage, panadero/pastelero)
+- [x] Comparación de fuentes (toggle VS + tabla comparativa en el detalle)
+- [x] Wizard de receta con fuente activa (cada fuente tiene sus propios ingredientes)
+- [x] Costos en pantalla (PAX, merma, mano de obra, ganancia → precio por unidad y total)
+- [ ] Empaques en UI (entidad y migración listas)
 - [ ] Reformulación de fórmulas
 
 ## ❓ Decisiones pendientes (a definir antes de arrancar)

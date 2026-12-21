@@ -8,99 +8,288 @@
              Title="{Binding Titulo}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="16">
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- Acciones arriba, siempre visibles -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="✏️ Editar"
+                        Style="{StaticResource BotonDestacado}"
+                        Command="{Binding EditarRecetaCommand}" />
+                <Button Grid.Column="1"
+                        Text="🗑️ Eliminar"
+                        Style="{StaticResource BotonPeligro}"
+                        Command="{Binding EliminarRecetaCommand}" />
+            </Grid>
 
             <!-- Cabecera -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="{Binding Titulo}" FontSize="24" FontAttributes="Bold" />
-                <Label Text="{Binding Descripcion}"
-                       FontSize="14"
-                       TextColor="Gray" />
-                <Label Text="{Binding PesoProducto}"
-                       FontSize="14"
-                       FontAttributes="Italic" />
-              </VerticalStackLayout>
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Titulo}" FontSize="22" FontAttributes="Bold" />
+                    <Label Text="{Binding Descripcion}"
+                           FontSize="14"
+                           IsVisible="{Binding Descripcion, Converter={StaticResource StringNotEmpty}}"
+                           Style="{StaticResource TextoSuave}" />
+                    <Label Text="{Binding PesoProducto}"
+                           FontSize="14"
+                           Style="{StaticResource TextoSuave}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <!-- Ingredientes: una sección por fuente (libro, internet, propia...) -->
-            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Fuentes}" Spacing="12">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="entidades:Fuente">
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="{Binding Nombre, StringFormat='📋 {0}'}"
-                                   FontSize="18"
-                                   FontAttributes="Bold" />
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Ingredientes}" Spacing="2">
+            <!-- Sección: Ingredientes (colapsable) -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionIngredientesCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="📋 Ingredientes"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionIngredientesAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="8"
+                                         IsVisible="{Binding SeccionIngredientesAbierta}">
+
+                        <!-- Selector de fuentes (solo si hay más de una) -->
+                        <VerticalStackLayout IsVisible="{Binding MostrarSelectorFuentes}" Spacing="6">
+
+                            <!-- Toggle VS: comparar fuentes lado a lado -->
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="VS"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center" />
+                                <Switch IsToggled="{Binding ModoComparar}" />
+                                <Label Text="Comparar fuentes"
+                                       Style="{StaticResource TextoSuave}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <!-- Modo normal: picker para elegir UNA fuente -->
+                            <Picker Title="Elige la fuente a ver"
+                                    ItemsSource="{Binding NombresFuentes}"
+                                    SelectedIndex="{Binding IndiceFuenteUnica}"
+                                    IsVisible="{Binding ModoComparar, Converter={StaticResource InversoBool}}" />
+
+                            <!-- Modo VS: checkboxes ☑/☐ con el nombre al lado -->
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding FuentesSeleccion}" Spacing="2"
+                                                 IsVisible="{Binding ModoComparar}">
                                 <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="entidades:RecetaIngrediente">
-                                        <Label FontSize="15">
-                                            <Label.Text>
-                                                <MultiBinding StringFormat="• {0} {1} de {2}">
-                                                    <Binding Path="Cantidad" />
-                                                    <Binding Path="Unidad.Nombre" />
-                                                    <Binding Path="Ingrediente.Nombre" />
-                                                </MultiBinding>
-                                            </Label.Text>
-                                        </Label>
+                                    <DataTemplate x:DataType="vm:FuenteSeleccionVista">
+                                        <HorizontalStackLayout Spacing="8" Padding="4,2">
+                                            <HorizontalStackLayout.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding AlternarFuenteCommand, Source={RelativeSource AncestorType={x:Type vm:DetalleRecetaViewModel}}}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </HorizontalStackLayout.GestureRecognizers>
+                                            <Label Text="{Binding Marca}" FontSize="16" VerticalOptions="Center" />
+                                            <Label Text="{Binding Nombre}" FontSize="15" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
                         </VerticalStackLayout>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
 
-            <!-- Fórmula: toggle Panadero/Pastelero + % por ingrediente -->
-            <VerticalStackLayout Spacing="8">
-                <Picker Title="Tipo de porcentaje"
-                        ItemsSource="{Binding VistasDisponibles}"
-                        SelectedIndex="{Binding IndiceVistaSeleccionada}" />
-
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Formulas}" Spacing="12">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:FormulaFuenteVista">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding NombreFuente, StringFormat='🧮 {0}'}"
-                                       FontSize="16"
-                                       FontAttributes="Bold" />
-                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Renglones}" Spacing="2">
-                                    <BindableLayout.ItemTemplate>
-                                        <DataTemplate x:DataType="calculo:RenglonFormula">
-                                            <Label FontSize="15">
-                                                <Label.Text>
-                                                    <MultiBinding StringFormat="• {0}: {1} g — {2} %">
-                                                        <Binding Path="NombreIngrediente" />
-                                                        <Binding Path="Gramos" />
-                                                        <Binding Path="Porcentaje" />
-                                                    </MultiBinding>
-                                                </Label.Text>
-                                            </Label>
-                                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
-                        </DataTemplate>
-                                    </BindableLayout.ItemTemplate>
+                        <!-- Tabla de ingredientes: encabezado + filas -->
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding TablaIngredientes}" Spacing="2">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilaComparativaVista">
+                                    <Grid ColumnDefinitions="2*,3*" Padding="4,2">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding PrimeraColumna}"
+                                               FontSize="15"
+                                               FontAttributes="{Binding EsEncabezado, Converter={StaticResource BoolABold}}" />
+                                        <HorizontalStackLayout Grid.Column="1"
+                                                               BindableLayout.ItemsSource="{Binding Valores}"
+                                                               Spacing="16">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <Label Text="{Binding .}" FontSize="15" />
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
-            </VerticalStackLayout>
+            </Border>
 
-            <!-- Pasos -->
-            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Procesos}" Spacing="8">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="entidades:Proceso">
-                        <Label Text="{Binding Descripcion, StringFormat='{0}. {1}'}" FontSize="15" />
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            <!-- Sección: Fórmula (colapsable) -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionFormulaCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="🧮 Fórmula (porcentajes)"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionFormulaAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
 
-            <!-- Acciones -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <Button Grid.Column="0"
-                        Text="Editar"
-                        Command="{Binding EditarRecetaCommand}" />
-                <Button Grid.Column="1"
-                        Text="Eliminar"
-                        Command="{Binding EliminarRecetaCommand}" />
-            </Grid>
+                    <VerticalStackLayout Spacing="8"
+                                         IsVisible="{Binding SeccionFormulaAbierta}">
+                        <Picker Title="Tipo de porcentaje"
+                                ItemsSource="{Binding VistasDisponibles}"
+                                SelectedIndex="{Binding IndiceVistaSeleccionada}" />
+
+                        <!-- Tabla de fórmula: Ingrediente | Peso (g) | % (o comparativa en VS) -->
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding TablaFormula}" Spacing="2">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilaComparativaVista">
+                                    <Grid ColumnDefinitions="2*,3*" Padding="4,2">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding PrimeraColumna}"
+                                               FontSize="15"
+                                               FontAttributes="{Binding EsEncabezado, Converter={StaticResource BoolABold}}" />
+                                        <HorizontalStackLayout Grid.Column="1"
+                                                               BindableLayout.ItemsSource="{Binding Valores}"
+                                                               Spacing="16">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <Label Text="{Binding .}" FontSize="15" />
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sección: Pasos (colapsable) -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionPasosCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="📝 Pasos"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionPasosAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="8"
+                                         IsVisible="{Binding SeccionPasosAbierta}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Procesos}" Spacing="2">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="entidades:Proceso">
+                                    <Label Text="{Binding Descripcion, StringFormat='{0}. {1}'}" FontSize="15" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sección: Costos (colapsable, cerrada por defecto) -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionCostosCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="💰 Costos"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionCostosAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding SeccionCostosAbierta}">
+
+                        <!-- Parámetros: PAX, merma, mano de obra, ganancia -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="6">
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                                <Label Text="PAX (unidades)" Style="{StaticResource TextoSuave}" />
+                                <Entry Keyboard="Numeric" Text="{Binding PaxTexto}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                                <Label Text="Merma %" Style="{StaticResource TextoSuave}" />
+                                <Entry Keyboard="Numeric" Text="{Binding MermaTexto}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
+                                <Label Text="Mano de obra / unidad" Style="{StaticResource TextoSuave}" />
+                                <Entry Keyboard="Numeric" Text="{Binding ManoObraTexto}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Spacing="2">
+                                <Label Text="Ganancia %" Style="{StaticResource TextoSuave}" />
+                                <Entry Keyboard="Numeric" Text="{Binding GananciaTexto}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Button Text="Calcular costos"
+                                Style="{StaticResource BotonExito}"
+                                Command="{Binding CalcularCostosCommand}" />
+
+                        <Label Text="{Binding ErrorCostos}"
+                               Style="{StaticResource TextoSuave}"
+                               TextColor="{StaticResource Peligro}"
+                               IsVisible="{Binding ErrorCostos, Converter={StaticResource StringNotEmpty}}" />
+
+                        <!-- Resultado -->
+                        <VerticalStackLayout Spacing="4"
+                                             IsVisible="{Binding Costos, Converter={StaticResource NotNullToBool}}">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Costos.Renglones}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="calculo:RenglonCosto">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" Padding="4,2">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding Concepto}"
+                                                   TextColor="{StaticResource TextoPrincipal}" />
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding ValorPorUnidad, StringFormat='{0:C2}'}"
+                                                   TextColor="{StaticResource TextoPrincipal}" />
+                                            <Label Grid.Column="2"
+                                                   Text="{Binding PorcentajeParticipacion, StringFormat='{0} %'}"
+                                                   Style="{StaticResource TextoSuave}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <Grid ColumnDefinitions="*,Auto" Padding="4,6">
+                                <Label Grid.Column="0"
+                                       Text="Precio por unidad"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Tertiary}" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Costos.PrecioPorUnidad, StringFormat='{0:C2}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Tertiary}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Padding="4,0">
+                                <Label Grid.Column="0"
+                                       Text="Total para el PAX"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Secondary}" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Costos.TotalPax, StringFormat='{0:C2}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Secondary}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

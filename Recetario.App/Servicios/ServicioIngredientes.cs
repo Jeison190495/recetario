@@ -49,6 +49,7 @@ public class ServicioIngredientes(RecetarioDbContext db)
 
         try
         {
+            DesadjuntarDuplicado(ingrediente.Id);
             db.Ingredientes.Add(ingrediente);
             db.SaveChanges();
             return ResultadoOperacion.Ok();
@@ -68,6 +69,7 @@ public class ServicioIngredientes(RecetarioDbContext db)
 
         try
         {
+            DesadjuntarDuplicado(ingrediente.Id);
             db.Ingredientes.Update(ingrediente);
             db.SaveChanges();
             return ResultadoOperacion.Ok();
@@ -102,6 +104,23 @@ public class ServicioIngredientes(RecetarioDbContext db)
     }
 
     /// <summary>
+    /// El DbContext es singleton (vida larga): si el ingrediente quedó trackeado
+    /// por una consulta anterior (ej. al crear una receta), Update/Add revienta
+    /// con "instance with the same key value is already being tracked".
+    /// Desadjunta la instancia vieja para que la nueva se pueda guardar.
+    /// </summary>
+    private void DesadjuntarDuplicado(int id)
+    {
+        Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<Ingrediente>? entry =
+            db.ChangeTracker.Entries<Ingrediente>()
+                .FirstOrDefault(e => e.Entity.Id == id);
+        if (entry != null)
+        {
+            db.Entry(entry.Entity).State = EntityState.Detached;
+        }
+    }
+
+    /// <summary>
     /// Validaciones de negocio (mismo espíritu que ServicioRecetas.Validar):
     /// devuelve la lista de errores; vacía = todo bien.
     /// </summary>
@@ -119,11 +138,6 @@ public class ServicioIngredientes(RecetarioDbContext db)
             errores.Add("El nombre del ingrediente es obligatorio.");
         else if (ingrediente.Nombre.Length > 100)
             errores.Add("El nombre del ingrediente no puede superar 100 caracteres.");
-
-        if (string.IsNullOrWhiteSpace(ingrediente.Presentacion))
-            errores.Add("La presentación es obligatoria (ej. 'paquete 500 g').");
-        else if (ingrediente.Presentacion.Length > 100)
-            errores.Add("La presentación no puede superar 100 caracteres.");
 
         if (ingrediente.CantidadPresentacion <= 0)
             errores.Add("La cantidad de la presentación debe ser mayor que cero.");

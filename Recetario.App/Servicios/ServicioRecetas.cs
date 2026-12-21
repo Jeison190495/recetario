@@ -24,6 +24,18 @@ public class ResultadoOperacion
 /// va en UNA transacción: la receta, sus fuentes, ingredientes y pasos
 /// se guardan juntos o no se guarda nada.
 /// </summary>
+/// <summary>
+/// Resumen de una fuente para la pantalla de fuentes: nombre, tipo y
+/// cuántas recetas la usan (una fuente puede repetirse en varias recetas).
+/// </summary>
+public class FuenteResumen
+{
+    public string Nombre { get; set; } = string.Empty;
+    public string TipoOrigen { get; set; } = string.Empty;
+    public string? Url { get; set; }
+    public int CantidadRecetas { get; set; }
+}
+
 public class ServicioRecetas(RecetarioDbContext db)
 {
     // ============================================================
@@ -54,6 +66,10 @@ public class ServicioRecetas(RecetarioDbContext db)
             .Include(r => r.Empaque)
             .Include(r => r.Fuentes).ThenInclude(f => f.Ingredientes).ThenInclude(ri => ri.Ingrediente)
             .Include(r => r.Fuentes).ThenInclude(f => f.Ingredientes).ThenInclude(ri => ri.Unidad)
+            // La calculadora de costos necesita la presentación del ingrediente
+            // (cantidad + unidad) para sacar el costo por gramo; sin este Include
+            // UnidadPresentacion llega null y Convertir revienta con NRE.
+            .Include(r => r.Fuentes).ThenInclude(f => f.Ingredientes).ThenInclude(ri => ri.Ingrediente!).ThenInclude(i => i.UnidadPresentacion)
             .Include(r => r.Procesos.OrderBy(p => p.Orden))
             .FirstOrDefault(r => r.Id == id);
     }
@@ -138,6 +154,217 @@ public class ServicioRecetas(RecetarioDbContext db)
         catch (DbUpdateException)
         {
             return ResultadoOperacion.Fallo("No se pudo eliminar la receta.");
+        }
+    }
+
+    // ============================================================
+    // CONTENIDO DE LA RECETA: fuentes, ingredientes y pasos
+    // (ediciones inmediatas: cada llamada guarda al instante)
+    // ============================================================
+
+    /// <summary>
+    /// Todas las fuentes registradas en la BD, con cuántas recetas las usan.
+    /// </summary>
+    public List<FuenteResumen> ListarFuentes()
+    {
+        return db.Fuentes
+            .Include(f => f.Receta)
+            .AsNoTracking()
+            .ToList()
+            .GroupBy(f => f.Nombre.Trim().ToLowerInvariant())
+            .Select(grupo => new FuenteResumen
+            {
+                Nombre = grupo.First().Nombre,
+                TipoOrigen = grupo.First().TipoOrigen,
+                Url = grupo.First().Url,
+                CantidadRecetas = grupo.Select(f => f.RecetaId).Distinct().Count()
+            })
+            .OrderBy(f => f.Nombre)
+            .ToList();
+    }
+
+    /// <summary>Crea una fuente (origen de la receta) para la receta indicada.</summary>
+    public ResultadoOperacion AgregarFuente(int recetaId, string nombre, string tipoOrigen, string? url)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            return ResultadoOperacion.Fallo("El nombre de la fuente es obligatorio (ej. 'Libro X', 'Tía Mary').");
+
+        if (string.IsNullOrWhiteSpace(tipoOrigen))
+            return ResultadoOperacion.Fallo("Debes elegir el tipo de origen (Libro, Internet, Propia, Regalo).");
+
+        Receta? receta = db.Recetas.Find(recetaId);
+        if (receta is null)
+            return ResultadoOperacion.Fallo("La receta ya no existe.");
+
+        db.Fuentes.Add(new Fuente
+        {
+            RecetaId = recetaId,
+            Nombre = nombre.Trim(),
+            TipoOrigen = tipoOrigen.Trim(),
+            Url = string.IsNullOrWhiteSpace(url) ? null : url.Trim()
+        });
+
+        try
+        {
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo guardar la fuente.");
+        }
+    }
+
+    /// <summary>Borra una fuente y (por cascade) sus ingredientes.</summary>
+    public ResultadoOperacion EliminarFuente(int fuenteId)
+    {
+        Fuente? fuente = db.Fuentes.Find(fuenteId);
+        if (fuente is null)
+            return ResultadoOperacion.Fallo("La fuente ya no existe.");
+
+        try
+        {
+            db.Fuentes.Remove(fuente);
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo eliminar la fuente.");
+        }
+    }
+
+    /// <summary>
+    /// Agrega un ingrediente a una fuente (cantidad + unidad + ingrediente del catálogo).
+    /// </summary>
+    public ResultadoOperacion AgregarIngredienteAFuente(int fuenteId, int ingredienteId, decimal cantidad, int unidadId)
+    {
+        if (cantidad <= 0)
+            return ResultadoOperacion.Fallo("La cantidad debe ser mayor que cero.");
+
+        Fuente? fuente = db.Fuentes.Find(fuenteId);
+        if (fuente is null)
+            return ResultadoOperacion.Fallo("La fuente ya no existe.");
+
+        Ingrediente? ingrediente = db.Ingredientes.Find(ingredienteId);
+        if (ingrediente is null)
+            return ResultadoOperacion.Fallo("El ingrediente no existe en el catálogo.");
+
+        Unidad? unidad = db.UnidadesMedida.Find(unidadId);
+        if (unidad is null)
+            return ResultadoOperacion.Fallo("La unidad no existe en el catálogo.");
+
+        db.RecetasIngredientes.Add(new RecetaIngrediente
+        {
+            FuenteId = fuenteId,
+            IngredienteId = ingredienteId,
+            Cantidad = cantidad,
+            UnidadId = unidadId
+        });
+
+        try
+        {
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo agregar el ingrediente.");
+        }
+    }
+
+    /// <summary>Quita un renglón de ingrediente de la fuente.</summary>
+    public ResultadoOperacion EliminarIngredienteDeFuente(int recetaIngredienteId)
+    {
+        RecetaIngrediente? renglon = db.RecetasIngredientes.Find(recetaIngredienteId);
+        if (renglon is null)
+            return ResultadoOperacion.Fallo("El ingrediente ya no está en la receta.");
+
+        try
+        {
+            db.RecetasIngredientes.Remove(renglon);
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo quitar el ingrediente.");
+        }
+    }
+
+    /// <summary>Agrega un paso al final de la receta (Orden = último + 1).</summary>
+    public ResultadoOperacion AgregarProceso(int recetaId, string descripcion)
+    {
+        if (string.IsNullOrWhiteSpace(descripcion))
+            return ResultadoOperacion.Fallo("El paso no puede quedar vacío.");
+
+        Receta? receta = db.Recetas.Find(recetaId);
+        if (receta is null)
+            return ResultadoOperacion.Fallo("La receta ya no existe.");
+
+        // El nuevo paso va al final: último Orden + 1 (0 si es el primero).
+        int ultimoOrden = db.Procesos
+            .Where(p => p.RecetaId == recetaId)
+            .Select(p => (int?)p.Orden)
+            .Max() ?? 0;
+
+        db.Procesos.Add(new Proceso
+        {
+            RecetaId = recetaId,
+            Orden = ultimoOrden + 1,
+            Descripcion = descripcion.Trim()
+        });
+
+        try
+        {
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo guardar el paso.");
+        }
+    }
+
+    /// <summary>Edita el texto de un paso existente.</summary>
+    public ResultadoOperacion EditarProceso(int procesoId, string descripcion)
+    {
+        if (string.IsNullOrWhiteSpace(descripcion))
+            return ResultadoOperacion.Fallo("El paso no puede quedar vacío.");
+
+        Proceso? proceso = db.Procesos.Find(procesoId);
+        if (proceso is null)
+            return ResultadoOperacion.Fallo("El paso ya no existe.");
+
+        proceso.Descripcion = descripcion.Trim();
+
+        try
+        {
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo actualizar el paso.");
+        }
+    }
+
+    /// <summary>Borra un paso. Los demás conservan su Orden (solo queda un hueco, no afecta el orden de lectura).</summary>
+    public ResultadoOperacion EliminarProceso(int procesoId)
+    {
+        Proceso? proceso = db.Procesos.Find(procesoId);
+        if (proceso is null)
+            return ResultadoOperacion.Fallo("El paso ya no existe.");
+
+        try
+        {
+            db.Procesos.Remove(proceso);
+            db.SaveChanges();
+            return ResultadoOperacion.Ok();
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoOperacion.Fallo("No se pudo eliminar el paso.");
         }
     }
 

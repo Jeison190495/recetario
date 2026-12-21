@@ -62,8 +62,8 @@ public class ServicioFormulas(ConversionService conversiones, Unidad gramo)
             renglones.Add(new RenglonFormula
             {
                 NombreIngrediente = ri.Ingrediente?.Nombre ?? "(sin nombre)",
-                Gramos = gramos,
-                Porcentaje = gramos / totalGramos * 100
+                Gramos = Math.Round(gramos, 2),
+                Porcentaje = Math.Round(gramos / totalGramos * 100, 2)
             });
         }
         return renglones;
@@ -123,8 +123,8 @@ public class ServicioFormulas(ConversionService conversiones, Unidad gramo)
             renglones.Add(new RenglonFormula
             {
                 NombreIngrediente = ri.Ingrediente?.Nombre ?? "(sin nombre)",
-                Gramos = gramos,
-                Porcentaje = gramos / gramosBase * 100
+                Gramos = Math.Round(gramos, 2),
+                Porcentaje = Math.Round(gramos / gramosBase * 100, 2)
             });
         }
         return renglones;
@@ -166,7 +166,7 @@ public class ServicioFormulas(ConversionService conversiones, Unidad gramo)
             renglones.Add(new RenglonFormula
             {
                 NombreIngrediente = ri.Ingrediente?.Nombre ?? "(sin nombre)",
-                Gramos = gramos * factor,
+                Gramos = Math.Round(gramos * factor, 2),
                 Porcentaje = 0   // aquí lo que importa es el gramaje, no el %
             });
         }

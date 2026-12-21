@@ -1,13 +1,13 @@
 namespace Recetario.Core;
 
-/// <summary>Ingrediente con su presentación comercial y precio.</summary>
+/// <summary>
+/// Ingrediente con su presentación comercial (cantidad + unidad) y precio.
+/// La "presentación" es lo que se compra: ej. un paquete que trae 500 g.
+/// </summary>
 public class Ingrediente
 {
     public int Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
-
-    /// <summary>Ej. "paquete 500 g", "litro".</summary>
-    public string Presentacion { get; set; } = string.Empty;
 
     /// <summary>
     /// Cuánto trae la presentación, en números (ej. 500 si el paquete

@@ -36,9 +36,6 @@ public partial class EditarIngredienteViewModel : ViewModelBase
     private string nombre = string.Empty;
 
     [ObservableProperty]
-    private string presentacion = string.Empty;
-
-    [ObservableProperty]
     private string cantidadPresentacion = string.Empty;
 
     [ObservableProperty]
@@ -90,7 +87,6 @@ public partial class EditarIngredienteViewModel : ViewModelBase
             Ingrediente = null;
             TituloPantalla = "Nuevo ingrediente";
             Nombre = string.Empty;
-            Presentacion = string.Empty;
             CantidadPresentacion = string.Empty;
             ValorPresentacion = string.Empty;
             UnidadSeleccionada = null;
@@ -108,7 +104,6 @@ public partial class EditarIngredienteViewModel : ViewModelBase
         Ingrediente = existente;
         TituloPantalla = "Editar ingrediente";
         Nombre = existente.Nombre;
-        Presentacion = existente.Presentacion;
         CantidadPresentacion = existente.CantidadPresentacion.ToString();
         ValorPresentacion = existente.ValorPresentacion.ToString();
         UnidadSeleccionada = existente.UnidadPresentacion;
@@ -130,11 +125,6 @@ public partial class EditarIngredienteViewModel : ViewModelBase
             errores.Add("El nombre del ingrediente es obligatorio.");
         else if (Nombre.Length > 100)
             errores.Add("El nombre no puede superar 100 caracteres.");
-
-        if (string.IsNullOrWhiteSpace(Presentacion))
-            errores.Add("La presentación es obligatoria (ej. 'paquete 500 g').");
-        else if (Presentacion.Length > 100)
-            errores.Add("La presentación no puede superar 100 caracteres.");
 
         // Cantidad: doble TryParse (cultura actual + invariante), igual que el peso de receta.
         if (!TryParseDecimal(CantidadPresentacion, out decimal cantidad))
@@ -166,12 +156,17 @@ public partial class EditarIngredienteViewModel : ViewModelBase
         }
 
         // 2. Armar la entidad (nueva o existente).
+        //    OJO: se arma una entidad LIMPIA con solo los valores del
+        //    formulario (sin navegaciones cargadas). Si reutilizáramos la
+        //    instancia que cargó ObtenerPorId (con UnidadPresentacion
+        //    incluida), Update() intentaría trackear una Unidad que ya
+        //    está trackeada y revienta con DbUpdateException.
         Ingrediente entidad = Ingrediente ?? new Ingrediente();
         entidad.Nombre = Nombre.Trim();
-        entidad.Presentacion = Presentacion.Trim();
         entidad.CantidadPresentacion = cantidad;
         entidad.ValorPresentacion = valor;
         entidad.UnidadPresentacionId = UnidadSeleccionada!.Id;
+        entidad.UnidadPresentacion = null;
 
         // 3. Guardar y volver si salió bien.
         ResultadoOperacion resultado = Ingrediente == null

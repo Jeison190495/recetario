@@ -5,90 +5,74 @@
              Title="Recetario">
 
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="20" VerticalOptions="Center">
+        <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
 
             <!-- Cabecera -->
             <VerticalStackLayout Spacing="6">
                 <Label Text="🧁 Recetario"
                        FontSize="36"
-                       FontAttributes="Bold" />
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextoPrincipal}" />
                 <Label Text="Tu pastelería, organizada."
                        FontSize="16"
-                       TextColor="Gray" />
+                       Style="{StaticResource TextoSuave}" />
             </VerticalStackLayout>
 
             <!-- Tarjeta: Recetas -->
-            <Border StrokeThickness="1"
-                    Stroke="LightGray"
-                    Padding="20"
-                    Margin="0,8,0,0">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16" />
-                </Border.StrokeShape>
+            <Border Style="{StaticResource Tarjeta}" Margin="0,8,0,0">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding IrARecetasCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="📖"
-                           FontSize="34"
-                           VerticalOptions="Center" />
+                    <Label Text="📖" FontSize="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
-                        <Label Text="Recetas"
-                               FontSize="20"
-                               FontAttributes="Bold" />
-                        <Label Text="Visualiza las recetas que ya creaste"
-                               FontSize="14"
-                               TextColor="Gray" />
+                        <Label Text="Recetas" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                        <Label Text="Visualiza las recetas que ya creaste" FontSize="14" Style="{StaticResource TextoSuave}" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </Border>
 
-            <!-- Tarjeta: Crear receta -->
-            <Border StrokeThickness="1"
-                    Stroke="LightGray"
-                    Padding="20">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16" />
-                </Border.StrokeShape>
+            <!-- Tarjeta: Crear receta (destacada en amarillo) -->
+            <Border Style="{StaticResource Tarjeta}" BackgroundColor="{StaticResource FondoPanelAlt}">
+                <Border.Stroke>
+                    <SolidColorBrush Color="{StaticResource Tertiary}" />
+                </Border.Stroke>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CrearRecetaCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="✨"
-                           FontSize="34"
-                           VerticalOptions="Center" />
+                    <Label Text="✨" FontSize="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
-                        <Label Text="Crear receta"
-                               FontSize="20"
-                               FontAttributes="Bold" />
-                        <Label Text="Nueva receta desde cero"
-                               FontSize="14"
-                               TextColor="Gray" />
+                        <Label Text="Crear receta" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Tertiary}" />
+                        <Label Text="Detalles → fuente → ingredientes → pasos" FontSize="14" Style="{StaticResource TextoSuave}" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </Border>
 
             <!-- Tarjeta: Ingredientes -->
-            <Border StrokeThickness="1"
-                    Stroke="LightGray"
-                    Padding="20">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16" />
-                </Border.StrokeShape>
+            <Border Style="{StaticResource Tarjeta}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding IrAIngredientesCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="🥚"
-                           FontSize="34"
-                           VerticalOptions="Center" />
+                    <Label Text="🥚" FontSize="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
-                        <Label Text="Ingredientes"
-                               FontSize="20"
-                               FontAttributes="Bold" />
-                        <Label Text="Catálogo, precios y búsqueda"
-                               FontSize="14"
-                               TextColor="Gray" />
+                        <Label Text="Ingredientes" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                        <Label Text="Catálogo, precios y búsqueda" FontSize="14" Style="{StaticResource TextoSuave}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Tarjeta: Fuentes -->
+            <Border Style="{StaticResource Tarjeta}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding IrAFuentesCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="16">
+                    <Label Text="📚" FontSize="34" VerticalOptions="Center" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Fuentes" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                        <Label Text="Libros, webs y personas de donde salen tus recetas" FontSize="14" Style="{StaticResource TextoSuave}" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </Border>

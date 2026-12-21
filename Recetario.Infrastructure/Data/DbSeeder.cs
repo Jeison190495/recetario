@@ -114,8 +114,38 @@ public static class DbSeeder
             );
         }
 
-        // Un solo SaveChanges al final guarda conversiones, categorías
-        // y dificultades (las unidades ya se guardaron arriba).
+        // ============================================================
+        // 5. INGREDIENTES BÁSICOS
+        // ------------------------------------------------------------
+        // Catálogo mínimo para que el usuario empiece a crear recetas
+        // sin tener que registrar ingrediente por ingrediente.
+        // Idempotente: revisa uno por uno antes de insertar.
+        // ============================================================
+        var nombresIngredientes = new[]
+        {
+            "Harina multiproposito", "Leche", "Crema de leche", "Huevo",
+            "Azucar", "Sal", "Cocoa", "Gelatina", "Clara", "Yema"
+        };
+
+        // Unidad de presentación por defecto: "gr" (ya existe porque se
+        // guardó en el paso 1). Sin esto, UnidadPresentacionId queda en 0
+        // y la FK obligatoria revienta el SaveChanges.
+        var unidadGr = db.UnidadesMedida.First(u => u.Nombre == "gr");
+
+        foreach (var nombre in nombresIngredientes)
+        {
+            if (!db.Ingredientes.Any(i => i.Nombre == nombre))
+            {
+                db.Ingredientes.Add(new Ingrediente
+                {
+                    Nombre = nombre,
+                    UnidadPresentacion = unidadGr
+                });
+            }
+        }
+
+        // Un solo SaveChanges al final guarda conversiones, categorías,
+        // dificultades e ingredientes (las unidades ya se guardaron arriba).
         db.SaveChanges();
     }
 }

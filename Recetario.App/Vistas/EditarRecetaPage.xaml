@@ -1,73 +1,242 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:entidades="clr-namespace:Recetario.Core;assembly=Recetario.Core"
+             xmlns:viewmodels="clr-namespace:Recetario.App.ViewModels"
              x:Class="Recetario.App.Vistas.EditarRecetaPage"
              Title="{Binding TituloPantalla}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="14" MaximumWidthRequest="600">
+        <VerticalStackLayout Padding="16" Spacing="12">
 
-            <Label Text="{Binding TituloPantalla}" FontSize="24" FontAttributes="Bold" />
+            <!-- Aviso de estado (guardada o no) -->
+            <Label Text="{Binding AvisoRecetaGuardada}"
+                   Style="{StaticResource TextoSuave}" />
 
-            <!-- Nombre -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Nombre *" FontAttributes="Bold" />
-                <Entry Placeholder="Ej. Brownie de nuez"
-                       Text="{Binding Nombre}" />
-            </VerticalStackLayout>
+            <!-- ================================================= -->
+            <!-- SECCIÓN 1: DETALLES (siempre abierta)             -->
+            <!-- ================================================= -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="1. Detalles de la receta"
+                           Style="{StaticResource TituloSeccion}" />
 
-            <!-- Descripción -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Descripción" FontAttributes="Bold" />
-                <Editor Placeholder="Notas sobre la receta (opcional)"
-                        Text="{Binding Descripcion}"
-                        AutoSize="TextChanges"
-                        MinimumHeightRequest="60" />
-            </VerticalStackLayout>
+                    <Entry Placeholder="Nombre de la receta (ej. Pan de yuca)"
+                           Text="{Binding Nombre}" />
+                    <Editor Placeholder="Descripción (opcional)"
+                            Text="{Binding Descripcion}"
+                            AutoSize="TextChanges" />
+                    <Entry Placeholder="Peso por unidad en gramos (ej. 500)"
+                           Keyboard="Numeric"
+                           Text="{Binding PesoProducto}" />
 
-            <!-- Peso por unidad -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Peso por unidad (gramos) *" FontAttributes="Bold" />
-                <Entry Placeholder="Ej. 250"
-                       Keyboard="Numeric"
-                       Text="{Binding PesoProducto}" />
-            </VerticalStackLayout>
+                    <Picker Title="Categoría"
+                            ItemsSource="{Binding Categorias}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding CategoriaSeleccionada}" />
+                    <Picker Title="Dificultad"
+                            ItemsSource="{Binding Dificultades}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding DificultadSeleccionada}" />
+                    <Picker Title="Empaque (opcional)"
+                            ItemsSource="{Binding Empaques}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding EmpaqueSeleccionado}" />
 
-            <!-- Categoría -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Categoría *" FontAttributes="Bold" />
-                <Picker ItemsSource="{Binding Categorias}"
-                        SelectedItem="{Binding CategoriaSeleccionada}"
-                        ItemDisplayBinding="{Binding Nombre}"
-                        Title="Elige una categoría" />
-            </VerticalStackLayout>
+                    <Button Text="Guardar detalles"
+                            Style="{StaticResource BotonExito}"
+                            Command="{Binding GuardarDetallesCommand}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <!-- Dificultad -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Dificultad *" FontAttributes="Bold" />
-                <Picker ItemsSource="{Binding Dificultades}"
-                        SelectedItem="{Binding DificultadSeleccionada}"
-                        ItemDisplayBinding="{Binding Nombre}" />
-            </VerticalStackLayout>
+            <!-- ================================================= -->
+            <!-- SECCIÓN 2: FUENTE (bloqueada hasta guardar)       -->
+            <!-- ================================================= -->
+            <Border Style="{StaticResource Tarjeta}" IsEnabled="{Binding RecetaGuardada}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionFuenteCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="2. Fuente"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionFuenteAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
 
-            <!-- Empaque (opcional) -->
-            <VerticalStackLayout Spacing="4">
-                <Label Text="Empaque" FontAttributes="Bold" />
-                <Picker ItemsSource="{Binding Empaques}"
-                        SelectedItem="{Binding EmpaqueSeleccionado}"
-                        ItemDisplayBinding="{Binding Nombre}"
-                        Title="Opcional: sin empaque" />
-            </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding SeccionFuenteAbierta}">
+                        <Picker Title="Elegir fuente existente"
+                                ItemsSource="{Binding FuentesExistentes}"
+                                SelectedItem="{Binding FuenteSeleccionada}" />
 
-            <!-- Acciones -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <Button Grid.Column="0"
-                        Text="Cancelar"
-                        Command="{Binding CancelarCommand}" />
-                <Button Grid.Column="1"
-                        Text="Guardar"
-                        Command="{Binding GuardarCommand}" />
-            </Grid>
+                        <Button Text="Usar una fuente nueva"
+                                Style="{StaticResource BotonDestacado}"
+                                Command="{Binding AlternarFuenteNuevaCommand}" />
+
+                        <VerticalStackLayout Spacing="10"
+                                             IsVisible="{Binding MostrarNuevaFuente}">
+                            <Entry Placeholder="Nombre de la fuente (ej. 'Libro Repostería')"
+                                   Text="{Binding NombreNuevaFuente}" />
+                            <Picker Title="Tipo de origen"
+                                    ItemsSource="{Binding TiposOrigen}"
+                                    SelectedItem="{Binding TipoOrigenSeleccionado}" />
+                            <Entry Placeholder="URL (solo si es de internet, opcional)"
+                                   Text="{Binding UrlNuevaFuente}" />
+                        </VerticalStackLayout>
+
+                        <Button Text="Guardar fuente"
+                                Style="{StaticResource BotonExito}"
+                                Command="{Binding GuardarFuenteCommand}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ================================================= -->
+            <!-- SECCIÓN 3: INGREDIENTES (bloqueada hasta guardar) -->
+            <!-- ================================================= -->
+            <Border Style="{StaticResource Tarjeta}" IsEnabled="{Binding RecetaGuardada}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionIngredientesCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="3. Ingredientes"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionIngredientesAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding SeccionIngredientesAbierta}">
+
+                        <!-- Encabezado de la tabla -->
+                        <Grid ColumnDefinitions="*,70,80,Auto" Padding="4,0">
+                            <Label Grid.Column="0" Text="Ingrediente" Style="{StaticResource TextoSuave}" />
+                            <Label Grid.Column="1" Text="Cant." Style="{StaticResource TextoSuave}" />
+                            <Label Grid.Column="2" Text="Und" Style="{StaticResource TextoSuave}" />
+                        </Grid>
+
+                        <!-- Aviso: fuente nueva aún sin guardar → lista en blanco -->
+                        <Label Text="Fuente nueva: la lista de ingredientes empieza en blanco. Guárdala y agrégale ingredientes."
+                               Style="{StaticResource TextoSuave}"
+                               IsVisible="{Binding MostrarAvisoFuenteNueva}" />
+                        <Label Text="{Binding FuenteActiva.Nombre, StringFormat='Fuente: {0}'}"
+                               Style="{StaticResource TextoSuave}"
+                               IsVisible="{Binding FuenteActiva, Converter={StaticResource NotNullToBool}}" />
+
+                        <!-- Renglones de la FUENTE ACTIVA (solo ella; una fuente
+                             nueva arranca en blanco, una ya guardada trae lo suyo) -->
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding FuenteActiva.Ingredientes}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="entidades:RecetaIngrediente">
+                                    <Grid ColumnDefinitions="*,70,80,Auto" Padding="4,2">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding Ingrediente.Nombre}"
+                                               TextColor="{StaticResource TextoPrincipal}" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Cantidad}"
+                                               TextColor="{StaticResource TextoPrincipal}" />
+                                        <Label Grid.Column="2"
+                                               Text="{Binding Unidad.Nombre}"
+                                               TextColor="{StaticResource TextoPrincipal}" />
+                                        <Label Grid.Column="3"
+                                               Text="✕"
+                                               TextColor="{StaticResource Peligro}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding EliminarIngredienteCommand, Source={RelativeSource AncestorType={x:Type viewmodels:EditarRecetaViewModel}}}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- Formulario: agregar ingrediente -->
+                        <Picker Title="Ingrediente del catálogo"
+                                ItemsSource="{Binding IngredientesCatalogo}"
+                                ItemDisplayBinding="{Binding Nombre}"
+                                SelectedItem="{Binding IngredienteSeleccionado}" />
+                        <Grid ColumnDefinitions="*,70,80" ColumnSpacing="6">
+                            <Entry Grid.Column="0"
+                                   Placeholder="Cantidad"
+                                   Keyboard="Numeric"
+                                   Text="{Binding Cantidad}" />
+                            <Picker Grid.Column="1" Grid.ColumnSpan="2"
+                                    Title="Und"
+                                    ItemsSource="{Binding Unidades}"
+                                    ItemDisplayBinding="{Binding Nombre}"
+                                    SelectedItem="{Binding UnidadSeleccionada}" />
+                        </Grid>
+
+                        <Button Text="+ Agregar ingrediente"
+                                Style="{StaticResource BotonExito}"
+                                Command="{Binding AgregarIngredienteCommand}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ================================================= -->
+            <!-- SECCIÓN 4: PASOS (bloqueada hasta guardar)        -->
+            <!-- ================================================= -->
+            <Border Style="{StaticResource Tarjeta}" IsEnabled="{Binding RecetaGuardada}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AlternarSeccionPasosCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="4. Pasos"
+                               Style="{StaticResource TituloSeccion}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeccionPasosAbierta, Converter={StaticResource FlechaSecciones}}"
+                               FontSize="18"
+                               TextColor="{StaticResource TextoSecundario}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding SeccionPasosAbierta}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Receta.Procesos}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="entidades:Proceso">
+                                    <Grid ColumnDefinitions="*,Auto" Padding="4,2">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding Descripcion, StringFormat='{0}. {1}'}"
+                                               TextColor="{StaticResource TextoPrincipal}" />
+                                        <Label Grid.Column="1"
+                                               Text="✕"
+                                               TextColor="{StaticResource Peligro}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding EliminarPasoCommand, Source={RelativeSource AncestorType={x:Type viewmodels:EditarRecetaViewModel}}}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <Editor Placeholder="Escribe el paso (ej. 'Mezclar la harina con la sal')"
+                                Text="{Binding NuevoPaso}"
+                                AutoSize="TextChanges" />
+                        <Button Text="+ Agregar paso"
+                                Style="{StaticResource BotonExito}"
+                                Command="{Binding AgregarPasoCommand}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Volver"
+                    Style="{StaticResource BotonDestacado}"
+                    Command="{Binding CancelarCommand}" />
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

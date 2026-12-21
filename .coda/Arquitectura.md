@@ -49,24 +49,31 @@ Core no referencia nada de MAUI ni de EF: es C# puro, portable y testeable.
 | `Entities/` | Entidades del modelo (ver ModeloDatos.md) | ✅ Creadas (11 entidades + Empaque) |
 | `Calculo/` (costos) | `CalculadoraCostos`: materia prima (regla de 3) + merma % + mano de obra + ganancia % + empaque después de ganancia → precio de venta | ✅ Implementada (2026-12-18), caso de referencia en verde |
 | `Calculo/` (conversiones) | Motor de conversiones de unidades (dirigidas + composición por unidad base g/ml) | ✅ Implementado (`ConversionService`) |
-| `Calculo/` (fórmulas) | Baker's percentage, reformulación y combinación de recetas | ⬜ Pendiente (siguiente módulo) |
+| `Calculo/` (fórmulas) | Baker's percentage, reformulación y combinación de recetas | ✅ Implementado (`ServicioFormulas`, 2026-12-19); reformulación pendiente |
 
 ## Frontend MAUI (estado)
 
 | Pieza | Estado |
 |---|---|
 | CRUD de recetas (Lista/Detalle/Editar + ViewModels + servicios) | ✅ Completo (2026-12-18, commit `87f5efd`) |
+| Wizard de receta (4 secciones colapsables, guardado progresivo) | ✅ Completo (2026-12-19) |
+| FuentesPage (listar fuentes + crear receta desde fuente) | ✅ Completo (2026-12-19) |
+| Tema oscuro + estilos (Tarjeta, BotonExito, BotonDestacado...) | ✅ Completo (2026-12-19) |
+| Fórmulas en detalle (toggle panadero/pastelero) | ✅ Completo (2026-12-19) |
+| Costos en detalle (PAX, merma, mano de obra, ganancia) | ✅ Completo (2026-12-19) |
+| Comparación de fuentes (toggle VS + tabla comparativa) | ✅ Completo (2026-12-20) |
+| Fuente activa en wizard (sección 3 muestra solo la fuente elegida) | ✅ Completo (2026-12-21) |
 | Empaques en UI (formulario + cálculo en pantalla) | ⬜ Pendiente (entidad y migración listas) |
-| Pantalla de costos / rentabilidad | ⬜ Pendiente (motor listo, falta UI) |
-| Comparación de fuentes | ⬜ Pendiente |
 | Reformulación de fórmulas | ⬜ Pendiente (siguiente módulo) |
+| Manejo global de excepciones + endurecer parseo de formularios | ⬜ Pendiente (seguridad, para el final) |
+| Warnings de build (DisplayAlert obsoleto, NuGet vulnerables) | ⬜ Pendiente (para el final, decisión de Jeison) |
 
 ## Proyecto de pruebas
 
 - **`Recetario.Core.Tests`** (xUnit, .NET 10) — referencia `Recetario.Core`.
 - Estructura: `Entities/` (defaults y navegaciones), `CasosDeUso/` (flujos de
   negocio en memoria), `Calculo/` (conversiones y costos).
-- Estado: **33/33 pruebas en verde** (2026-12-19), incluye el caso de
+- Estado: **39/39 pruebas en verde** (2026-12-21), incluye el caso de
   referencia de costos de Jeison (77 + 7.7 + 42.35 = 127.05 × 1.8 = 228.69/unidad,
   ×15 pax = 3.430,35) como prueba sagrada.
 - Suite de costos (10 casos, 2026-12-19): validaciones fail-fast con

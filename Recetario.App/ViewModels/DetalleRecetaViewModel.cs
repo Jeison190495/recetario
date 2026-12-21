@@ -1,9 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Recetario.App.Servicios;
 using Recetario.Core;
 using Recetario.Core.Calculo;
+using Recetario.Infrastructure;
 
 namespace Recetario.App.ViewModels;
 
@@ -16,6 +19,34 @@ public partial class DetalleRecetaViewModel : ViewModelBase
 {
     private readonly ServicioRecetas servicioRecetas;
     private readonly ServicioFormulas servicioFormulas;
+    private readonly RecetarioDbContextOptionsFactory fabricaDb;
+
+    /// <summary>
+    /// Motor de costos. Se arma perezosamente (lazy) con el ConversionService
+    /// del catálogo y la unidad gramo, igual que hace ServicioFormulas en MauiProgram.
+    /// </summary>
+    private CalculadoraCostos? calculadoraCostos;
+
+    private CalculadoraCostos Calculadora
+    {
+        get
+        {
+            if (calculadoraCostos == null)
+            {
+                // Fábrica inyectada por DI (tiene la ruta correcta de la BD);
+                // crear una nueva aquí apuntaba a una ruta vacía → SQLite Error 14.
+                using RecetarioDbContext db = fabricaDb.CreateDbContext();
+                List<ConversionUnidad> conversiones = db.ConversionesUnidad
+                    .Include(c => c.UnidadOrigen)
+                    .Include(c => c.UnidadDestino)
+                    .AsNoTracking()
+                    .ToList();
+                Unidad gramo = db.UnidadesMedida.First(u => u.Nombre == "gr");
+                calculadoraCostos = new CalculadoraCostos(new ConversionService(conversiones), gramo);
+            }
+            return calculadoraCostos;
+        }
+    }
 
     // ============================================================
     // PROPIEDADES QUE LA PANTALLA MUESTRA
@@ -24,6 +55,17 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     /// <summary>Id que llega por navegación (?id=5). Al asignarse, dispara CargarRecetaCommand.</summary>
     [ObservableProperty]
     private int recetaId;
+
+    /// <summary>
+    /// Al cambiar Fuentes hay que avisarle a la UI: NombresFuentes y
+    /// MostrarSelectorFuentes son propiedades calculadas y no se repintan solas
+    /// (por eso el Picker salía vacío aunque hubiera fuentes).
+    /// </summary>
+    partial void OnFuentesChanged(List<Fuente> value)
+    {
+        OnPropertyChanged(nameof(NombresFuentes));
+        OnPropertyChanged(nameof(MostrarSelectorFuentes));
+    }
 
     [ObservableProperty]
     private Receta? receta;
@@ -41,6 +83,79 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     /// <summary>Ingredientes agrupados por fuente (una sección por libro/origen).</summary>
     [ObservableProperty]
     private List<Fuente> fuentes = [];
+
+    /// <summary>
+    /// Fuentes con su flag de selección (para la tabla comparativa).
+    /// Por defecto TODAS vienen seleccionadas; el usuario destilda las que no
+    /// quiere ver. Con una sola marcada, la tabla se ve como tabla normal.
+    /// </summary>
+    [ObservableProperty]
+    private List<FuenteSeleccionVista> fuentesSeleccion = [];
+
+    /// <summary>Si hay más de una fuente, se muestra el selector; con 1 sola no hace falta.</summary>
+    public bool MostrarSelectorFuentes => Fuentes.Count > 1;
+
+    /// <summary>Nombres de las fuentes para el picker (modo normal).</summary>
+    public List<string> NombresFuentes => Fuentes.Select(f => f.Nombre).ToList();
+
+    /// <summary>
+    /// Toggle "VS": apagado = ver UNA fuente (picker); encendido = comparar
+    /// varias fuentes lado a lado (checkboxes ☑/☐).
+    /// "VS" = comparar recetas de diferentes fuentes lado a lado.
+    /// </summary>
+    [ObservableProperty]
+    private bool modoComparar;
+
+    /// <summary>Índice de la fuente elegida en el picker (modo normal).</summary>
+    [ObservableProperty]
+    private int indiceFuenteUnica;
+
+    /// <summary>Al cambiar la fuente del picker (modo normal), refresca las tablas.</summary>
+    partial void OnIndiceFuenteUnicaChanged(int value) => RefrescarTablas();
+
+    /// <summary>Al cambiar el toggle VS, refresca las tablas.</summary>
+    partial void OnModoCompararChanged(bool value) => RefrescarTablas();
+
+    /// <summary>Comando de los checkboxes (modo VS): alterna la fuente y regenera las tablas.</summary>
+    [RelayCommand]
+    private void AlternarFuente(FuenteSeleccionVista? seleccion)
+    {
+        if (seleccion == null)
+        {
+            return;
+        }
+
+        // El toggle real lo hacemos aquí: Incluida es [ObservableProperty],
+        // así que al cambiar se repinta la marca ☑/☐ sola.
+        seleccion.Incluida = !seleccion.Incluida;
+        RefrescarTablas();
+    }
+
+    /// <summary>Fuentes visibles según el modo: 1 (picker) o las marcadas (VS).</summary>
+    private List<Fuente> FuentesVisibles()
+    {
+        if (Fuentes.Count == 0)
+        {
+            return [];
+        }
+
+        if (!ModoComparar)
+        {
+            return [Fuentes[Math.Clamp(IndiceFuenteUnica, 0, Fuentes.Count - 1)]];
+        }
+
+        return FuentesSeleccion
+            .Where(s => s.Incluida && s.Fuente != null)
+            .Select(s => s.Fuente!)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Tabla comparativa de ingredientes: fila 0 = encabezado (nombres de
+    /// fuentes), resto = un ingrediente por fila con su valor en cada fuente.
+    /// </summary>
+    [ObservableProperty]
+    private List<FilaComparativaVista> tablaIngredientes = [];
 
     [ObservableProperty]
     private List<Proceso> procesos = [];
@@ -66,16 +181,162 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     [ObservableProperty]
     private int indiceVistaSeleccionada;
 
-    /// <summary>Al cambiar el toggle, recalcula la fórmula con la nueva vista.</summary>
+    /// <summary>Al cambiar el toggle, refresca las tablas (fórmula + comparativa).</summary>
     partial void OnIndiceVistaSeleccionadaChanged(int value)
     {
-        CalcularFormulas();
+        RefrescarTablas();
     }
 
-    public DetalleRecetaViewModel(ServicioRecetas servicioRecetas, ServicioFormulas servicioFormulas)
+    /// <summary>
+    /// Tabla de fórmula: fila 0 = encabezado (Peso/% o nombres de fuentes),
+    /// resto = un ingrediente por fila con peso y porcentaje.
+    /// </summary>
+    [ObservableProperty]
+    private List<FilaComparativaVista> tablaFormula = [];
+
+    // ============================================================
+    // COSTOS
+    // ============================================================
+
+    /// <summary>Costos calculados para el PAX y conceptos actuales (null = sin calcular).</summary>
+    [ObservableProperty]
+    private ResultadoCosto? costos;
+
+    /// <summary>Cuántas unidades producir (PAX). Por defecto 15, como en la hoja.</summary>
+    [ObservableProperty]
+    private string paxTexto = "15";
+
+    /// <summary>Merma en % (ej. 10).</summary>
+    [ObservableProperty]
+    private string mermaTexto = "10";
+
+    /// <summary>Mano de obra fija por unidad (ej. 42.35).</summary>
+    [ObservableProperty]
+    private string manoObraTexto = "0";
+
+    /// <summary>Ganancia en % (ej. 80).</summary>
+    [ObservableProperty]
+    private string gananciaTexto = "80";
+
+    /// <summary>Texto del error si el cálculo de costos falla (vacío = sin error).</summary>
+    [ObservableProperty]
+    private string errorCostos = string.Empty;
+
+    // ============================================================
+    // SECCIONES COLAPSABLES (paneles desplegables)
+    // ============================================================
+
+    /// <summary>Sección de ingredientes abierta/cerrada.</summary>
+    [ObservableProperty]
+    private bool seccionIngredientesAbierta = true;
+
+    /// <summary>Sección de fórmula abierta/cerrada.</summary>
+    [ObservableProperty]
+    private bool seccionFormulaAbierta = true;
+
+    /// <summary>Sección de pasos abierta/cerrada.</summary
+    [ObservableProperty]
+    private bool seccionPasosAbierta = true;
+
+    /// <summary>Sección de costos abierta/cerrada.</summary>
+    [ObservableProperty]
+    private bool seccionCostosAbierta;
+
+    /// <summary>Tap en el encabezado de ingredientes: abre/cierra.</summary>
+    [RelayCommand]
+    private void AlternarSeccionIngredientes() => SeccionIngredientesAbierta = !SeccionIngredientesAbierta;
+
+    /// <summary>Tap en el encabezado de fórmula: abre/cierra.</summary>
+    [RelayCommand]
+    private void AlternarSeccionFormula() => SeccionFormulaAbierta = !SeccionFormulaAbierta;
+
+    /// <summary>Tap en el encabezado de pasos: abre/cierra.</summary>
+    [RelayCommand]
+    private void AlternarSeccionPasos() => SeccionPasosAbierta = !SeccionPasosAbierta;
+
+    /// <summary>Tap en el encabezado de costos: abre/cierra.</summary>
+    [RelayCommand]
+    private void AlternarSeccionCostos() => SeccionCostosAbierta = !SeccionCostosAbierta;
+
+    /// <summary>Botón "Calcular costos": arma los conceptos y llama a la calculadora.</summary>
+    [RelayCommand]
+    private void CalcularCostos()
+    {
+        ErrorCostos = string.Empty;
+
+        // Parseos tolerantes: coma o punto decimal.
+        if (!TryParseDecimal(PaxTexto, out int pax) || pax <= 0)
+        {
+            ErrorCostos = "El PAX debe ser un número entero mayor que cero.";
+            return;
+        }
+        if (!TryParseDecimal(MermaTexto, out decimal merma))
+        {
+            ErrorCostos = "La merma debe ser un número (ej. 10 para 10%).";
+            return;
+        }
+        if (!TryParseDecimal(ManoObraTexto, out decimal manoObra))
+        {
+            ErrorCostos = "La mano de obra debe ser un número (valor fijo por unidad).";
+            return;
+        }
+        if (!TryParseDecimal(GananciaTexto, out decimal ganancia))
+        {
+            ErrorCostos = "La ganancia debe ser un número (ej. 80 para 80%).";
+            return;
+        }
+
+        // La primera fuente con ingredientes es la "receta a calcular" (como en la hoja).
+        Fuente? fuente = Fuentes.FirstOrDefault(f => f.Ingredientes != null && f.Ingredientes.Any());
+        if (fuente == null)
+        {
+            ErrorCostos = "La receta no tiene ingredientes todavía.";
+            return;
+        }
+
+        try
+        {
+            List<ConceptoCosto> conceptos =
+            [
+                new ConceptoCosto { Concepto = "Merma", Cantidad = merma, EsPorcentaje = true },
+                new ConceptoCosto { Concepto = "Mano de obra", Cantidad = manoObra, EsPorcentaje = false },
+                new ConceptoCosto { Concepto = "Ganancia", Cantidad = ganancia, EsPorcentaje = true },
+            ];
+
+            Costos = Calculadora.Calcular(Receta!, fuente, pax, conceptos);
+        }
+        catch (Exception ex)
+        {
+            // Cualquier error de cálculo (conversión inexistente, presentación en
+            // 0, datos incompletos...) se muestra en pantalla — NUNCA debe tumbar
+            // la app. Si aparece un bug de verdad, se verá aquí su mensaje.
+            ErrorCostos = ex.Message;
+        }
+    }
+
+    /// <summary>Doble TryParse (cultura actual + invariante) para enteros y decimales.</summary>
+    private static bool TryParseDecimal<T>(string texto, out T valor) where T : struct, IParsable<T>
+    {
+        valor = default;
+        if (string.IsNullOrWhiteSpace(texto))
+            return false;
+
+        bool ok = T.TryParse(texto.Trim(), CultureInfo.CurrentCulture, out T resultado);
+        if (ok)
+        {
+            valor = resultado;
+            return true;
+        }
+
+        // Segundo intento con cultura invariante (punto decimal).
+        return T.TryParse(texto.Trim(), CultureInfo.InvariantCulture, out valor);
+    }
+
+    public DetalleRecetaViewModel(ServicioRecetas servicioRecetas, ServicioFormulas servicioFormulas, RecetarioDbContextOptionsFactory fabricaDb)
     {
         this.servicioRecetas = servicioRecetas;
         this.servicioFormulas = servicioFormulas;
+        this.fabricaDb = fabricaDb;
     }
 
     /// <summary>Cuando llega el Id por navegación, carga la receta.</summary>
@@ -121,8 +382,13 @@ public partial class DetalleRecetaViewModel : ViewModelBase
         Procesos = receta.Procesos.OrderBy(p => p.Orden).ToList();
         PesoProducto = $"{receta.PesoProducto} g por unidad";
 
-        // Si el toggle ya tenía una vista elegida, recalcular con los datos nuevos.
-        CalcularFormulas();
+        // Selector de fuentes: todas seleccionadas por defecto.
+        FuentesSeleccion = receta.Fuentes
+            .Select(f => new FuenteSeleccionVista { Nombre = f.Nombre, Incluida = true, Fuente = f })
+            .ToList();
+        OnPropertyChanged(nameof(MostrarSelectorFuentes));
+
+        RefrescarTablas();
     }
 
     /// <summary>
@@ -134,7 +400,7 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     {
         List<FormulaFuenteVista> resultado = new List<FormulaFuenteVista>();
 
-        foreach (Fuente fuente in Fuentes)
+        foreach (Fuente fuente in FuentesSeleccion.Where(s => s.Incluida && s.Fuente != null).Select(s => s.Fuente!))
         {
             try
             {
@@ -157,6 +423,191 @@ public partial class DetalleRecetaViewModel : ViewModelBase
 
         Formulas = resultado;
     }
+
+    /// <summary>
+    /// Regenera las tablas (ingredientes y fórmula) con las fuentes visibles
+    /// según el modo (una con picker, o las marcadas con VS).
+    /// </summary>
+    private void RefrescarTablas()
+    {
+        List<Fuente> visibles = FuentesVisibles();
+
+        // Tabla de ingredientes: Ingrediente | Peso | Unidad (1 fuente) o
+        // Ingrediente | Fuente1 | Fuente2 (VS).
+        TablaIngredientes = ConstruirTablaIngredientes(visibles);
+
+        // Tabla de fórmula: Ingrediente | Peso | % (1 fuente) o
+        // Ingrediente | F1: peso (%) | F2: peso (%) (VS).
+        TablaFormula = ConstruirTablaFormula(visibles);
+    }
+
+    /// <summary>
+    /// Tabla de ingredientes: con 1 fuente, columnas Ingrediente | Cantidad |
+    /// Unidad; en modo VS, Ingrediente | Fuente1 | Fuente2... (celda vacía si
+    /// la fuente no usa ese ingrediente).
+    /// </summary>
+    private List<FilaComparativaVista> ConstruirTablaIngredientes(List<Fuente> fuentes)
+    {
+        if (fuentes.Count == 0)
+        {
+            return [];
+        }
+
+        // Encabezado.
+        List<FilaComparativaVista> tabla =
+        [
+            new FilaComparativaVista
+            {
+                EsEncabezado = true,
+                PrimeraColumna = "Ingrediente",
+                Valores = fuentes.Count == 1
+                    ? ["Cantidad", "Unidad"]
+                    : fuentes.Select(f => f.Nombre).ToList()
+            }
+        ];
+
+        // Con 1 fuente: una fila por ingrediente con cantidad y unidad.
+        if (fuentes.Count == 1)
+        {
+            foreach (RecetaIngrediente ri in fuentes[0].Ingredientes ?? [])
+            {
+                tabla.Add(new FilaComparativaVista
+                {
+                    EsEncabezado = false,
+                    PrimeraColumna = ri.Ingrediente?.Nombre ?? "(sin nombre)",
+                    Valores = [ri.Cantidad.ToString(), ri.Unidad?.Nombre ?? ""]
+                });
+            }
+            return tabla;
+        }
+
+        // Modo VS: unión de ingredientes, valor por fuente (vacío si no está).
+        List<string> nombres = [];
+        foreach (Fuente fuente in fuentes)
+        {
+            foreach (RecetaIngrediente ri in fuente.Ingredientes ?? [])
+            {
+                string nombre = ri.Ingrediente?.Nombre ?? "(sin nombre)";
+                if (!nombres.Contains(nombre))
+                {
+                    nombres.Add(nombre);
+                }
+            }
+        }
+
+        foreach (string nombre in nombres)
+        {
+            List<string> valores = new List<string>();
+            foreach (Fuente fuente in fuentes)
+            {
+                RecetaIngrediente? ri = (fuente.Ingredientes ?? [])
+                    .FirstOrDefault(x => (x.Ingrediente?.Nombre ?? "(sin nombre)") == nombre);
+                valores.Add(ri == null
+                    ? string.Empty
+                    : $"{ri.Cantidad} {ri.Unidad?.Nombre}");
+            }
+
+            tabla.Add(new FilaComparativaVista
+            {
+                EsEncabezado = false,
+                PrimeraColumna = nombre,
+                Valores = valores
+            });
+        }
+
+        return tabla;
+    }
+
+    /// <summary>
+    /// Tabla de fórmula: con 1 fuente, columnas Ingrediente | Peso (g) | %;
+    /// en modo VS, Ingrediente | F1: peso (%) | F2: peso (%)...
+    /// Usa la vista activa (panadero/pastelero) del toggle.
+    /// </summary>
+    private List<FilaComparativaVista> ConstruirTablaFormula(List<Fuente> fuentes)
+    {
+        if (fuentes.Count == 0)
+        {
+            return [];
+        }
+
+        // Calcula la fórmula de cada fuente visible (omitiendo las que fallan).
+        List<(string Nombre, List<RenglonFormula> Renglones)> formulas = new List<(string, List<RenglonFormula>)>();
+        foreach (Fuente fuente in fuentes)
+        {
+            try
+            {
+                List<RenglonFormula> renglones = IndiceVistaSeleccionada == 0
+                    ? servicioFormulas.CalcularVistaPanadero(fuente)
+                    : servicioFormulas.CalcularVistaPastelero(fuente);
+                formulas.Add((fuente.Nombre, renglones));
+            }
+            catch (ArgumentException ex)
+            {
+                Debug.WriteLine($"Fórmula omitida para '{fuente.Nombre}': {ex.Message}");
+            }
+        }
+
+        if (formulas.Count == 0)
+        {
+            return [];
+        }
+
+        // Encabezado.
+        List<FilaComparativaVista> tabla =
+        [
+            new FilaComparativaVista
+            {
+                EsEncabezado = true,
+                PrimeraColumna = "Ingrediente",
+                Valores = formulas.Count == 1
+                    ? ["Peso (g)", "%"]
+                    : formulas.Select(f => f.Nombre).ToList()
+            }
+        ];
+
+        // Con 1 fuente: Ingrediente | Peso | %.
+        if (formulas.Count == 1)
+        {
+            foreach (RenglonFormula renglon in formulas[0].Renglones)
+            {
+                tabla.Add(new FilaComparativaVista
+                {
+                    EsEncabezado = false,
+                    PrimeraColumna = renglon.NombreIngrediente,
+                    Valores = [renglon.Gramos.ToString(), $"{renglon.Porcentaje} %"]
+                });
+            }
+            return tabla;
+        }
+
+        // Modo VS: unión de ingredientes, "peso (%)" por fuente.
+        List<string> nombres = formulas
+            .SelectMany(f => f.Renglones)
+            .Select(r => r.NombreIngrediente)
+            .Distinct()
+            .ToList();
+
+        foreach (string nombre in nombres)
+        {
+            List<string> valores = new List<string>();
+            foreach ((string nombreFuente, List<RenglonFormula> renglones) in formulas)
+            {
+                RenglonFormula? renglon = renglones.FirstOrDefault(r => r.NombreIngrediente == nombre);
+                valores.Add(renglon == null
+                    ? string.Empty
+                    : $"{renglon.Gramos} g ({renglon.Porcentaje} %)");
+            }
+
+            tabla.Add(new FilaComparativaVista
+            {
+                EsEncabezado = false,
+                PrimeraColumna = nombre,
+                Valores = valores
+            });
+        }
+
+        return tabla;
+    }
     /// <summary>
     /// Botón "Editar": navega a la pantalla de edición con el Id actual.
     /// </summary>
@@ -167,6 +618,16 @@ public partial class DetalleRecetaViewModel : ViewModelBase
         //   await Shell.Current.GoToAsync($"recetas/editar?id={RecetaId}");
         await Shell.Current.GoToAsync($"recetas/editar?id={RecetaId}");
 
+    }
+
+    /// <summary>
+    /// Botón "Editar contenido": abre el wizard de receta (secciones
+    /// desplegables) con esta receta cargada.
+    /// </summary>
+    [RelayCommand]
+    private async Task EditarContenidoAsync()
+    {
+        await Shell.Current.GoToAsync($"recetas/editar?id={RecetaId}");
     }
 
     /// <summary>

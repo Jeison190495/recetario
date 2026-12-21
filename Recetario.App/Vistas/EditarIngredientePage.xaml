@@ -18,12 +18,6 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="4">
-                <Label Text="Presentación *" />
-                <Entry Text="{Binding Presentacion}"
-                       Placeholder="Ej. paquete 500 g" />
-            </VerticalStackLayout>
-
-            <VerticalStackLayout Spacing="4">
                 <Label Text="Cantidad que trae la presentación *" />
                 <Entry Text="{Binding CantidadPresentacion}"
                        Placeholder="Ej. 500"

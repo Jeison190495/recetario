@@ -11,5 +11,6 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute("recetas/editar", typeof(Vistas.EditarRecetaPage));
 		Routing.RegisterRoute("ingredientes", typeof(Vistas.IngredientesPage));
 		Routing.RegisterRoute("ingredientes/editar", typeof(Vistas.EditarIngredientePage));
+		Routing.RegisterRoute("fuentes", typeof(Vistas.FuentesPage));
 	}
 }

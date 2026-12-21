@@ -44,7 +44,6 @@ public class CalculadoraCostosTests
         {
             Id = 1,
             Nombre = "Harina",
-            Presentacion = "paquete 1 kg",
             CantidadPresentacion = 1m,
             UnidadPresentacionId = 2,
             UnidadPresentacion = kilo,
@@ -120,7 +119,6 @@ public class CalculadoraCostosTests
         {
             Id = 1,
             Nombre = "Harina",
-            Presentacion = "paquete 1 kg",
             CantidadPresentacion = 1m,
             UnidadPresentacionId = 2,
             UnidadPresentacion = kilo,

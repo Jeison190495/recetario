@@ -5,18 +5,28 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Recetario.App"
     xmlns:vistas="clr-namespace:Recetario.App.Vistas"
-    Title="Recetario.App">
+    Title="Recetario"
+    FlyoutBehavior="Flyout"
+    FlyoutBackgroundColor="{StaticResource FondoPanel}">
 
-    <!-- Pantalla inicial: bienvenida (hub con los 3 accesos) -->
-    <ShellContent
-        Title="Recetario"
-        ContentTemplate="{DataTemplate vistas:BienvenidaPage}"
-        Route="Bienvenida" />
+    <!-- ================================================= -->
+    <!-- MENÚ LATERAL (flyout): acceso desde cualquier     -->
+    <!-- pantalla sin volver al inicio                     -->
+    <!-- ================================================= -->
+    <FlyoutItem Title="Inicio" Route="Bienvenida">
+        <ShellContent ContentTemplate="{DataTemplate vistas:BienvenidaPage}" />
+    </FlyoutItem>
 
-    <!-- Lista de recetas (antes era la inicial; ahora se abre desde la bienvenida) -->
-    <ShellContent
-        Title="Mis recetas"
-        ContentTemplate="{DataTemplate vistas:ListaRecetasPage}"
-        Route="MainPage" />
+    <FlyoutItem Title="Mis recetas" Route="MainPage">
+        <ShellContent ContentTemplate="{DataTemplate vistas:ListaRecetasPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Ingredientes" Route="ingredientes">
+        <ShellContent ContentTemplate="{DataTemplate vistas:IngredientesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Fuentes" Route="fuentes">
+        <ShellContent ContentTemplate="{DataTemplate vistas:FuentesPage}" />
+    </FlyoutItem>
 
 </Shell>

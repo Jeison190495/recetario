@@ -188,10 +188,6 @@ namespace Recetario.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Presentacion")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("UnidadPresentacionId")
                         .HasColumnType("INTEGER");
 

@@ -91,18 +91,41 @@ public class CalculadoraCostos(ConversionService conversiones, Unidad gramo)
 
         foreach (RecetaIngrediente renglon in fuente.Ingredientes)
         {
+            // Validaciones por renglón: si falta una unidad, avisar CLARO
+            // (y no reventar con NullReferenceException dentro de Convertir).
+            if (renglon.Unidad == null)
+            {
+                throw new ArgumentException(
+                    $"El ingrediente '{renglon.Ingrediente?.Nombre ?? "(sin nombre)"}' no tiene unidad asignada en la receta.");
+            }
+
+            Ingrediente ingrediente = renglon.Ingrediente
+                ?? throw new ArgumentException("Hay un renglón de la receta sin ingrediente asignado.");
+
+            if (ingrediente.UnidadPresentacion == null)
+            {
+                throw new ArgumentException(
+                    $"El ingrediente '{ingrediente.Nombre}' no tiene unidad de presentación (edítalo y asígnale una).");
+            }
+
             // --- Punto a: gramos que usa la receta -----------------------
             // Ej.: la receta pide 1 kg → Convertir lo pasa a 1.000 g.
-            decimal gramosReceta = conversiones.Convertir(renglon.Cantidad, renglon.Unidad!, Gramo);
+            decimal gramosReceta = conversiones.Convertir(renglon.Cantidad, renglon.Unidad, Gramo);
 
             // --- Punto b: costo por gramo del ingrediente ----------------
             // La presentación también puede venir en otra unidad (ej. un
             // paquete de 0.5 kg), así que también se convierte a gramos.
-            Ingrediente ingrediente = renglon.Ingrediente!;
             decimal gramosPresentacion = conversiones.Convertir(
                 ingrediente.CantidadPresentacion,
-                ingrediente.UnidadPresentacion!,
+                ingrediente.UnidadPresentacion,
                 Gramo);
+
+            if (gramosPresentacion == 0m)
+            {
+                throw new ArgumentException(
+                    $"El ingrediente '{ingrediente.Nombre}' tiene una presentación de 0 (edítalo y ponle cuánto trae el paquete y su precio).");
+            }
+
             decimal costoPorGramo = ingrediente.ValorPresentacion / gramosPresentacion;
 
             // --- Punto c: costo de este ingrediente ----------------------
@@ -172,11 +195,11 @@ public class CalculadoraCostos(ConversionService conversiones, Unidad gramo)
         // ================================================================
         List<RenglonCosto> renglones =
         [
-            new RenglonCosto { Concepto = "Materia prima", ValorPorUnidad = materiaPrimaPorUnidad },
-            new RenglonCosto { Concepto = "Merma",         ValorPorUnidad = mermaPorUnidad },
-            new RenglonCosto { Concepto = "Mano de obra",  ValorPorUnidad = manoObraPorUnidad },
-            new RenglonCosto { Concepto = "Ganancia",      ValorPorUnidad = gananciaPorUnidad },
-            new RenglonCosto { Concepto = "Empaque",       ValorPorUnidad = empaquePorUnidad },
+            new RenglonCosto { Concepto = "Materia prima", ValorPorUnidad = Math.Round(materiaPrimaPorUnidad, 2) },
+            new RenglonCosto { Concepto = "Merma",         ValorPorUnidad = Math.Round(mermaPorUnidad, 2) },
+            new RenglonCosto { Concepto = "Mano de obra",  ValorPorUnidad = Math.Round(manoObraPorUnidad, 2) },
+            new RenglonCosto { Concepto = "Ganancia",      ValorPorUnidad = Math.Round(gananciaPorUnidad, 2) },
+            new RenglonCosto { Concepto = "Empaque",       ValorPorUnidad = Math.Round(empaquePorUnidad, 2) },
         ];
 
         foreach (RenglonCosto renglon in renglones)

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Recetario.App.ViewModels"
+             xmlns:entidades="clr-namespace:Recetario.Core;assembly=Recetario.Core"
+             x:Class="Recetario.App.Vistas.EmpaquesPage"
+             Title="Empaques">
+
+    <Grid RowDefinitions="*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- Lista de empaques -->
+        <CollectionView Grid.Row="0"
+                        ItemsSource="{Binding Empaques}"
+                        SelectionMode="None"
+                        EmptyView="{Binding MensajeVacio}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="entidades:Empaque">
+                    <Border StrokeThickness="1"
+                            Stroke="LightGray"
+                            Padding="12"
+                            Margin="0,0,0,8">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding AbrirEmpaqueCommand, Source={RelativeSource AncestorType={x:Type viewmodels:EmpaquesViewModel}}}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Nombre}"
+                                   FontSize="18"
+                                   FontAttributes="Bold" />
+                            <HorizontalStackLayout Spacing="12">
+                                <Label FontSize="14"
+                                       TextColor="Gray"
+                                       Text="{Binding UnidadesPorEmpaque, StringFormat='Capacidad: {0} und'}" />
+                                <Label Text="{Binding Costo, StringFormat='${0}'}"
+                                       FontSize="14"
+                                       FontAttributes="Bold" />
+                                <Label FontSize="14"
+                                       TextColor="Gray"
+                                       Text="{Binding PorcentajeManejo, StringFormat='Manejo: {0}%'}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Botón nuevo empaque -->
+        <Button Grid.Row="1"
+                Text="+ Nuevo empaque"
+                Command="{Binding NuevoEmpaqueCommand}" />
+    </Grid>
+</ContentPage>

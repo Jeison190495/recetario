@@ -23,7 +23,6 @@ public class RecetaIngredienteTests
         var harina = new Ingrediente
         {
             Nombre = "Harina de trigo",
-            Presentacion = "paquete 500 g",
             ValorPresentacion = 2500m,
         };
         var gramos = new Unidad { Nombre = "g" };

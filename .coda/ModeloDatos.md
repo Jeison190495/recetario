@@ -3,6 +3,9 @@
 > Fuente de verdad del modelo. Corregido a partir de `modelado.xlsx` (2026-12-13).
 > Regla general: en la BD solo se guarda lo que el usuario digita; los totales
 > y porcentajes agregados se calculan **en vivo** en `Recetario.Core`.
+>
+> **Precisión decimal (2026-12-15):** todas las columnas `decimal` se guardan
+> con precisión **(18,2)** — máximo 2 decimales. Acordado con Jeison.
 
 ## Entidades
 
@@ -15,13 +18,26 @@
 | PesoProducto | decimal | peso final por unidad (g) |
 | CategoriaId | int (FK → Categoria) | |
 | DificultadId | int (FK → Dificultad) | |
-| RequiereEmpaque | bool | si es true, se suma CostoEmpaque al costo final |
-| CostoEmpaque | decimal? | solo aplica si RequiereEmpaque = true |
+| EmpaqueId | int? (FK → Empaque) | null = la receta no requiere empaque — **cambio 2026-12-18**, migración `AgregaEmpaque` |
 | FechaCreacion | DateTime | auditoría |
 
-Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`.
+Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`, `Empaque`.
 
 > La imagen NO va en la tabla (ver decisión de imagen más abajo).
+
+### Empaque (catálogo — agregado 2026-12-18, migración `AgregaEmpaque`)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| Nombre | string | ej. "caja de 6 macarons", "bolsa individual" |
+| UnidadesPorEmpaque | int | cuántas unidades caben (6, 12, 24...) |
+| Costo | decimal | precio de la caja/bolsa en sí |
+| PorcentajeManejo | decimal | % extra por manejo/transporte (ej. 5 o 10) |
+
+> La calculadora de costos calcula las **cajas completas** con `Ceiling(pax /
+> UnidadesPorEmpaque)` y suma el empaque **después** de la ganancia (es solo
+> recuperación, no ganancia). Por ahora **no se siembra en DbSeeder** (decisión
+> de Jeison): se cargarán empaques reales cuando exista la UI.
 
 ### Categoria (catálogo)
 | Campo | Tipo |
@@ -62,8 +78,34 @@ Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`.
 |---|---|---|
 | Id | int (PK) | |
 | Nombre | string | |
-| Presentacion | string | ej. "paquete 500 g", "litro" |
+| CantidadPresentacion | decimal | cuánto trae la presentación en números (ej. 500) — **agregado 2026-12-18**, migración `AgregaPresentacionEstructurada` |
+| UnidadPresentacionId | int (FK → Unidad) | unidad de la presentación (g, kg, ml, lt...) — **agregado 2026-12-18** |
 | ValorPresentacion | decimal | precio de esa presentación |
+
+> La presentación es **estructurada** (CantidadPresentacion + UnidadPresentacion)
+> para la regla de 3 del costo: `costo por gramo = ValorPresentacion /
+> gramos de la presentación`. El texto libre `Presentacion` fue **eliminado**
+> (2026-12-20, migración `QuitaPresentacion`): la presentación se describe con
+> CantidadPresentacion + UnidadPresentacion. Relación con Unidad: **restrict**
+> (no se puede borrar una unidad que usa un ingrediente).
+
+### PrecioReferencia (nuevo 2026-12-22, migración `AgregaPrecioReferencia`)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| IngredienteId | int (FK → Ingrediente) | borrado en cascada (es el historial de precios del ingrediente) |
+| Valor | decimal (18,2) | precio de la referencia |
+| Tienda | string | ej. "D1", "Ara", "Jumbo", "Éxito", "Carulla" |
+| Fecha | DateTime | cuándo se registró |
+| Ciudad | string? | "Nacional" para precios de tiendas online |
+
+> **Precios sin internet (decisión 2026-12-22):** el DbSeeder siembra 3-4
+> referencias reales por ingrediente básico y guarda el **promedio** como
+> `ValorPresentacion`. También **completa** ingredientes viejos que estén en
+> ceros (Cantidad=0 y Valor=0 y sin referencias), pero **respeta** los que el
+> usuario ya editó. La búsqueda por internet queda como puerta futura: cada
+> usuario configura su propio proveedor/API key en la pantalla de Ajustes
+> (guardada solo en el teléfono, nunca en el código ni GitHub).
 
 ### Unidad (catálogo)
 | Campo | Tipo |
@@ -137,6 +179,9 @@ Receta 1─N Proceso
 Receta 1─N Costo 1─N ConceptoCosto
 Receta N─1 Categoria
 Receta N─1 Dificultad
+Receta N─1 Empaque (opcional)
 RecetaIngrediente N─1 Unidad
+Ingrediente N─1 Unidad (UnidadPresentacion)
+Ingrediente 1─N PrecioReferencia (cascade)
 ConversionUnidad: Unidad → Unidad (con Factor)
 ```

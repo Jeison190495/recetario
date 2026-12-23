@@ -25,7 +25,7 @@ public class CrearRecetaConFuenteTests
             PesoProducto = 56.6m,
             Categoria = categoria,
             Dificultad = dificultad,
-            RequiereEmpaque = false,
+            EmpaqueId = null,
             FechaCreacion = new DateTime(2026, 12, 13),
         };
 

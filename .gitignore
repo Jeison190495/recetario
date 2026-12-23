@@ -483,3 +483,9 @@ $RECYCLE.BIN/
 
 # excel
 *.xlsx
+
+# coda
+.coda/tmp
+
+# scripts
+*.sh

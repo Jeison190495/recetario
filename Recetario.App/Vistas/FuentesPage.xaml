@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Recetario.App.ViewModels"
+             xmlns:servicios="clr-namespace:Recetario.App.Servicios"
+             x:Class="Recetario.App.Vistas.FuentesPage"
+             Title="Fuentes">
+
+    <Grid RowDefinitions="Auto,*" Padding="16">
+
+        <Label Grid.Row="0"
+               Text="📚 Fuentes registradas"
+               Style="{StaticResource TituloSeccion}" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12" Padding="0,12,0,0">
+
+                <Label Text="{Binding MensajeVacio}"
+                       Style="{StaticResource TextoSuave}"
+                       IsVisible="{Binding MensajeVacio, Converter={StaticResource StringNotEmpty}}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Fuentes}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="servicios:FuenteResumen">
+                            <Border Style="{StaticResource Tarjeta}">
+                                <Border.GestureRecognizers>
+                                    <!-- Tap en la tarjeta: abre "Mis recetas" filtrado por esta fuente -->
+                                    <TapGestureRecognizer Command="{Binding VerRecetasDeFuenteCommand, Source={RelativeSource AncestorType={x:Type vm:FuentesViewModel}}}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4">
+                                    <Label Grid.Row="0"
+                                           Text="{Binding Nombre}"
+                                           FontSize="17"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextoPrincipal}" />
+                                    <Label Grid.Row="1"
+                                           Text="{Binding TipoOrigen}"
+                                           Style="{StaticResource TextoSuave}" />
+                                    <Label Grid.Row="2"
+                                           Text="Toca la tarjeta para ver sus recetas"
+                                           FontSize="12"
+                                           TextColor="{StaticResource Tertiary}"
+                                           Margin="0,2,0,0" />
+                                    <Grid Grid.Row="3"
+                                          ColumnDefinitions="Auto,*"
+                                          Margin="0,6,0,0">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding CantidadRecetas, StringFormat='Usada en {0} receta(s)'}"
+                                               Style="{StaticResource TextoSuave}"
+                                               VerticalOptions="Center" />
+                                        <Button Grid.Column="1"
+                                                Text="+ Receta con esta fuente"
+                                                Style="{StaticResource BotonExito}"
+                                                HorizontalOptions="End"
+                                                Command="{Binding CrearRecetaConFuenteCommand, Source={RelativeSource AncestorType={x:Type vm:FuentesViewModel}}}"
+                                                CommandParameter="{Binding .}" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

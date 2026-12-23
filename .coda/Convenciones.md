@@ -43,15 +43,66 @@
 - MVVM: code-behind solo para navegación y DI; lógica en ViewModels.
 - Bindings con `{Binding }` y `CommunityToolkit.Mvvm` (`[ObservableProperty]`).
 - Textos de UI en español (la app es para Jeison).
+- **Comandos async**: todo comando `[RelayCommand]` async pasa por
+  `ViewModelBase.EjecutarSeguroAsync(Func<Task>)` (patrón envoltorio) —
+  CommunityToolkit se traga las excepciones no manejadas y el botón "no hace
+  nada" sin error visible.
+- **Alertas**: `Shell.Current.DisplayAlertAsync` (DisplayAlert está obsoleto
+  en .NET 10 y genera warnings).
+- **Errores de negocio en pantalla, nunca crash**: los catch-all de los VM
+  muestran el mensaje (ej. `ErrorCostos` en DetalleRecetaViewModel).
+- **DbContext singleton de vida larga** (ServicioIngredientes, etc.): antes de
+  `Add`/`Update` de una entidad que pudo quedar trackeada por una consulta
+  anterior, desadjuntar el duplicado (`EntityState.Detached`) o EF revienta
+  con "instance with the same key value is already being tracked".
+- **Entidades con AsNoTracking + Include** no se pasan directo a `db.Update()`:
+  poner las navegaciones en null antes de guardar y viajar solo con los Ids.
+- **Secciones colapsables**: MAUI base no tiene Expander (es del
+  CommunityToolkit.Maui, no instalado) — se hacen manuales con `IsVisible` +
+  `TapGestureRecognizer` + converter de flecha (`FlechaSeccionConverter`).
+- **Navegación Shell**: a ShellContent con prefijo `///` (`GoToAsync("///MainPage")`);
+  a rutas registradas (`recetas/editar`, `ingredientes`) relativas sin prefijo.
+  Al volver con `GoToAsync("..")` recargar datos en `OnAppearing` del code-behind.
+- **Tarjetas de lista (patrón visual acordado 2026-12-22):** Border
+  `RoundRectangle 14` + `Stroke="{StaticResource Borde}"` + `Padding="0"` +
+  Grid `6,*` con franja de color (BoxView) a la izquierda; nombre bold +
+  chevron `›`; badge (FondoPanelAlt, RoundRectangle 10, Padding 10,3) para
+  datos secundarios; precio en `Tertiary` (amarillo). Usado en Mis recetas
+  (franja Primary) e Ingredientes (franja Secondary).
+- **Números en UI**: sin ceros finales (`500.0` → `500`) con
+  `DecimalLimpioConverter` (registrado en App.xaml como `DecimalLimpio`;
+  acepta `ConverterParameter=$` para precios).
+- **Leyendas sobre pickers**: cada filtro lleva un Label de 12px
+  `TextoSecundario` encima (no títulos de sección grandes).
+- **API keys**: NUNCA en el código ni en el repo. La configuración de
+  proveedor/llave/modelo del usuario vive en `Preferences` del teléfono
+  (pantalla de Ajustes); sin configurar, la app funciona 100% local.
 
 ## Pruebas (Recetario.Core.Tests)
 
 - Naming: `Metodo_Condicion_ResultadoEsperado`
   (ej. `Convertir_KgAG_DevuelveMultiplicadoPor1000`).
 - Un `Assert` por concepto; datos concretos, nada de random.
-- El caso de referencia de costos de Jeison (15 pax → 228.69/unidad) es
+- El caso de referencia de costos de Jeison (15 pax → 228.69 teórico) es
   prueba sagrada: si falla, se detiene el avance.
 - Rutina por sesión: `dotnet test` al empezar y al terminar.
+
+## Pruebas de funcionalidad en emulador (sin supervisión)
+
+- Scripts en `.coda/tmp/`: `emulador.sh` (utilidades: `app_lanzar`, `ui_tocar`,
+  `ui_textos`, `ui_scroll`, `ui_escribir`, `ui_reemplazar`, `bd_sql`,
+  `crash_reciente`...) y `prueba-e2e.sh` (E2E completo con reporte PASS/FAIL).
+- Uso de `source` de esos scripts **sin pedir aprobación** (permiso de Jeison,
+  2026-12-21, hasta que él diga lo contrario).
+- Despliegue: `dotnet build Recetario.App/Recetario.App.csproj -f net10.0-android
+  -c Debug -t:Run` (Fast Deployment: `adb install -r` NO actualiza código).
+- Crashes .NET: stack real en `adb shell dumpsys dropbox --print`
+  (tag `data_app_crash`); logcat solo deja JavaProxyThrowable.
+- Teclado numérico del emulador inserta mal dígitos sobre un valor "0.0":
+  usar KEYCODE_MOVE_END + KEYCODE_DEL x8 antes de `input text`
+  (helper `ui_reemplazar`).
+- BD del emulador: modo WAL — extraer `recetario.db` + `-wal` + `-shm` con
+  `run-as` para consultarla; escribir con push a `/data/local/tmp` + `cp`.
 
 ## Git y ramas
 

@@ -1,6 +1,6 @@
 # 🗺️ Plan 01 — Persistencia (DbContext + EF Core SQLite)
 
-> Estado: **Pendiente** · Prioridad: **Alta** (bloquea todo lo demás)
+> Estado: **✅ COMPLETADO (2026-12-15)** · Prioridad: **Alta** (bloquea todo lo demás)
 > Módulo: `Recetario.Infrastructure`
 
 ## Objetivo
@@ -40,11 +40,26 @@ sembrados.
 
 ## Criterios de aceptación
 
-- [ ] `dotnet build` de la solución sin errores.
-- [ ] BD creada con las 11 tablas y sus FKs.
-- [ ] Catálogos sembrados al primer arranque.
-- [ ] Revisión del agente `revisor-codigo` sin hallazgos rojos.
-- [ ] Revisión del agente `seguridad`: cadena de conexión sin secretos, sin SQL manual.
+- [x] `dotnet build` de la solución sin errores.
+- [x] BD creada con las 11 tablas y sus FKs.
+- [x] Catálogos sembrados al primer arranque.
+- [x] Revisión del agente `revisor-codigo` sin hallazgos rojos (se corrigió el
+      bloque duplicado en `OnModelCreating` que detectó).
+- [x] Revisión del agente `seguridad`: cadena de conexión sin secretos, sin SQL
+      manual. Observaciones aplicadas: sin permisos de red en el manifest,
+      `allowBackup="false"`.
+
+## Notas de implementación (histórico)
+
+- Precisión decimal acordada: **(18,2)** — máximo 2 decimales (Jeison, 2026-12-15).
+- Unidades sembradas con nombres de Jeison: gr, kg, lb, oz, ml, lt, taza,
+  cucharada, cucharadita, und.
+- Conversiones sembradas: kg→gr 1000, lb→gr 453.592, oz→gr 28.3495, lt→ml 1000,
+  taza→ml 240, cucharada→ml 15, cucharadita→ml 5.
+- La migración `Inicial` se regeneró antes del commit para incluir la precisión
+  (nunca se había versionado, así que no hubo que escribir migración de cambio).
+- Prueba de humo hecha en emulador (AVD pixel_6, android-36): `recetario.db`
+  creada en el sandbox con las 11 tablas y catálogos verificados con sqlite3.
 
 ## Agentes involucrados
 

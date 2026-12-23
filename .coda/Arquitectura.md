@@ -49,7 +49,7 @@ Core no referencia nada de MAUI ni de EF: es C# puro, portable y testeable.
 | `Entities/` | Entidades del modelo (ver ModeloDatos.md) | ✅ Creadas (11 entidades + Empaque) |
 | `Calculo/` (costos) | `CalculadoraCostos`: materia prima (regla de 3) + merma % + mano de obra + ganancia % + empaque después de ganancia → precio de venta | ✅ Implementada (2026-12-18), caso de referencia en verde |
 | `Calculo/` (conversiones) | Motor de conversiones de unidades (dirigidas + composición por unidad base g/ml) | ✅ Implementado (`ConversionService`) |
-| `Calculo/` (fórmulas) | Baker's percentage, reformulación y combinación de recetas | ✅ Implementado (`ServicioFormulas`, 2026-12-19); reformulación pendiente |
+| `Calculo/` (fórmulas) | Baker's percentage, reformulación y combinación de recetas | ✅ Implementado (`ServicioFormulas`, 2026-12-19); reformulación ✅ (2026-12-23) |
 
 ## Frontend MAUI (estado)
 
@@ -68,10 +68,11 @@ Core no referencia nada de MAUI ni de EF: es C# puro, portable y testeable.
 | Tarjetas rediseñadas (Mis recetas e Ingredientes: franja de color, badge, chevron) | ✅ Completo (2026-12-22) |
 | Precios de referencia sembrados (sin internet) + tabla PreciosReferencia | ✅ Completo (2026-12-22) |
 | Pantalla de Ajustes (proveedor/API key/modelo opcionales, en el teléfono) | ✅ Completo (2026-12-22) |
-| Icono de app (monograma R blanco sobre negro #111418) | ✅ Completo (2026-12-22) |
-| Búsqueda de precios por internet (usa la API key del usuario de Ajustes) | ⬜ Pendiente (puerta futura) |
-| Empaques en cálculo de costos (usar el empaque de la receta) | ⬜ Pendiente |
-| Reformulación de fórmulas | ⬜ Pendiente (siguiente módulo) |
+| Icono de app (logo libro + tenedor dorado, recreado en SVG) | ✅ Completo (2026-12-22, v2) |
+| Logo en menú hamburguesa (FlyoutHeader) + iconos nuevos del menú | ✅ Completo (2026-12-23) |
+| Reformulación en detalle (peso objetivo → gramajes escalados) | ✅ Completo (2026-12-23) |
+| Búsqueda de precios por internet (usa la API key del usuario de Ajustes) | ✅ Completo (2026-12-23): botón 🌐 en Ingredientes → pantalla de aprobación (referencias + promedio por ingrediente) → aplicar solo lo marcado. Servicio `ServicioPreciosInternet` en Core (OpenAI/GEAI/Anthropic/Gemini). Probado sin llave y con llave inválida; camino feliz con la llave del usuario |
+| Empaques en cálculo de costos (usar el empaque de la receta) | ✅ Completo — ya estaba implementado; verificado E2E (2026-12-23) |
 | Manejo global de excepciones + endurecer parseo de formularios | ⬜ Pendiente (seguridad, para el final) |
 | Warnings de build (DisplayAlert obsoleto, NuGet vulnerables) | ⬜ Pendiente (para el final, decisión de Jeison) |
 

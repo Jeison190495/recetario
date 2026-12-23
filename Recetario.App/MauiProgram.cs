@@ -92,6 +92,8 @@ public static class MauiProgram
 		// Ajustes (configuración opcional de búsqueda de precios por internet).
 		builder.Services.AddTransient<AjustesViewModel>();
 		builder.Services.AddTransient<Vistas.AjustesPage>();
+		builder.Services.AddTransient<PreciosInternetViewModel>();
+		builder.Services.AddTransient<Vistas.PreciosInternetPage>();
 
 		// ============================================================
 		// ARRANQUE DE LA BD: migrar + sembrar

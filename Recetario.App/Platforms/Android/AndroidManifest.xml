@@ -4,6 +4,8 @@
 	     en backups de Android (Google Drive / transferencia a nuevo dispositivo).
 	     Si el usuario quiere respaldar, será con scripts propios bajo su control. -->
 	<application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
-	<!-- Sin permisos de red: la app es 100% offline por ahora.
-	     Si algún día se agrega backend/sincronización, volver a agregar INTERNET. -->
+<!-- Permiso INTERNET: solo se usa si el usuario configura un proveedor de IA
+     en Ajustes para buscar precios de mercado de ingredientes (opcional).
+     Sin configurar, la app sigue siendo 100% offline. -->
+<uses-permission android:name="android.permission.INTERNET" />
 </manifest>

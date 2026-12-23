@@ -13,27 +13,47 @@
     <!-- MENÚ LATERAL (flyout): acceso desde cualquier     -->
     <!-- pantalla sin volver al inicio                     -->
     <!-- ================================================= -->
-    <FlyoutItem Title="Inicio" Route="Bienvenida">
+
+    <Shell.FlyoutHeader>
+        <!-- Encabezado del menú: logo de la app (libro + tenedor) -->
+        <VerticalStackLayout Padding="20,24,20,16">
+            <Image Source="logo_flyout.png"
+                   WidthRequest="72"
+                   HeightRequest="72"
+                   HorizontalOptions="Center" />
+            <Label Text="Recetario"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource Primary}" />
+            <Label Text="Tu pastelería, organizada."
+                   FontSize="13"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource TextoSecundario}" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="Inicio" Route="Bienvenida" Icon="inicio.png">
         <ShellContent ContentTemplate="{DataTemplate vistas:BienvenidaPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Mis recetas" Route="MainPage">
+    <FlyoutItem Title="Mis recetas" Route="MainPage" Icon="recetas.png">
         <ShellContent ContentTemplate="{DataTemplate vistas:ListaRecetasPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Ingredientes" Route="ingredientes">
+    <FlyoutItem Title="Ingredientes" Route="ingredientes" Icon="ingredientes.png">
         <ShellContent ContentTemplate="{DataTemplate vistas:IngredientesPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Fuentes" Route="fuentes">
+    <FlyoutItem Title="Fuentes" Route="fuentes" Icon="fuentes.png">
         <ShellContent ContentTemplate="{DataTemplate vistas:FuentesPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Empaques" Route="empaques">
+    <FlyoutItem Title="Empaques" Route="empaques" Icon="empaques.png">
         <ShellContent ContentTemplate="{DataTemplate vistas:EmpaquesPage}" />
     </FlyoutItem>
 
-    <FlyoutItem Title="Ajustes" Route="ajustes">
+    <FlyoutItem Title="Ajustes" Route="ajustes" Icon="ajustes.png">
         <ShellContent ContentTemplate="{DataTemplate vistas:AjustesPage}" />
     </FlyoutItem>
 

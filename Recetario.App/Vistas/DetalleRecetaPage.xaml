@@ -214,6 +214,49 @@
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
+
+                        <!-- Reformulación: escalar la fórmula a un peso total
+                             objetivo (ej. 15 pax × 56.6 g = 849 g). -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Reformular: peso total objetivo (g)"
+                                   Style="{StaticResource TextoSuave}" />
+                            <Entry Keyboard="Numeric"
+                                   Placeholder="Ej. 849"
+                                   Text="{Binding PesoObjetivoTexto}" />
+                            <Button Text="⚖️ Escalar fórmula"
+                                    Style="{StaticResource BotonExito}"
+                                    Command="{Binding EscalarFormulaCommand}" />
+                            <Label Text="{Binding ErrorEscalado}"
+                                   IsVisible="{Binding ErrorEscalado, Converter={StaticResource StringNotEmpty}}"
+                                   TextColor="{StaticResource Peligro}"
+                                   FontSize="13" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding TablaEscalada}" Spacing="2"
+                                                 IsVisible="{Binding TablaEscalada, Converter={StaticResource NotNullToBool}}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FilaComparativaVista">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="4,4">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding PrimeraColumna}"
+                                                   FontSize="15"
+                                                   VerticalOptions="Center"
+                                                   FontAttributes="{Binding EsEncabezado, Converter={StaticResource BoolABold}}" />
+                                            <HorizontalStackLayout Grid.Column="1"
+                                                                   BindableLayout.ItemsSource="{Binding Valores}"
+                                                                   Spacing="0">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <Label Text="{Binding .}" FontSize="15"
+                                                               WidthRequest="110"
+                                                               HorizontalTextAlignment="End"
+                                                               VerticalOptions="Center" />
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>

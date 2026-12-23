@@ -489,3 +489,5 @@ $RECYCLE.BIN/
 
 # scripts
 *.sh
+
+.coda/config.json

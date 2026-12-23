@@ -75,8 +75,24 @@
 - **Leyendas sobre pickers**: cada filtro lleva un Label de 12px
   `TextoSecundario` encima (no títulos de sección grandes).
 - **API keys**: NUNCA en el código ni en el repo. La configuración de
-  proveedor/llave/modelo del usuario vive en `Preferences` del teléfono
+  proveedor/llave/modelo/ciudad del usuario vive en `Preferences` del teléfono
   (pantalla de Ajustes); sin configurar, la app funciona 100% local.
+- **Precios por internet (2026-12-23):** el servicio `ServicioPreciosInternet`
+  (Core, puro) consulta el proveedor de IA y devuelve referencias; NUNCA
+  escribe en la BD — la escritura solo ocurre en `PreciosInternetViewModel.
+  AplicarSeguroAsync` con las filas que el usuario marcó ☑. Errores por
+  ingrediente viajan en `ResultadoPrecioIngrediente.Error` (nunca excepción).
+  Conversión de unidades: `FactorConversion` devuelve "cuántas unidades
+  destino caben en una origen" (kg→g = 1000) y el precio se DIVIDE por ese
+  factor (bug detectado por tests: multiplicar daba precios 1000x).
+- **Logo e iconos del menú (2026-12-23):** el logo (libro + tenedor) vive como
+  SVG en `Resources/AppIcon/appiconfg.svg` y `Resources/Splash/splash.svg`;
+  para el flyout se exporta a PNG con `rsvg-convert` (`logo_flyout.png`,
+  mostrado en `Shell.FlyoutHeader`). Los iconos del menú lateral son PNG
+  simples de trazo crema `#F3E8D0` (casa, libro, huevo, marcador, caja,
+  engranaje) generados desde SVG en `Resources/Images/` y asignados con el
+  atributo `Icon` de cada `FlyoutItem`. Para nuevos iconos: SVG 24x24 trazo 2,
+  exportar a 48px con rsvg-convert.
 
 ## Pruebas (Recetario.Core.Tests)
 

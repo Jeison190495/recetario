@@ -1,6 +1,6 @@
 # 🗺️ Plan 02 — Motor de cálculo (Core)
 
-> Estado: **🚧 En progreso** (costos ✅, conversiones ✅, fórmulas ⬜) · Prioridad: **Alta**
+> Estado: **✅ Completo** (costos ✅, conversiones ✅, fórmulas ✅ — reformulación verificada E2E 2026-12-23) · Prioridad: **Alta**
 > Módulo: `Recetario.Core/Calculo/`
 
 ## Objetivo
@@ -69,8 +69,9 @@ prima 77/unidad, merma 10%, ganancia 80% → costo total 228.69/unidad,
   según preferencia — decidir con Jeison).
 - Convertir gramaje ↔ %.
 - Escalar fórmula a un peso de unidad objetivo (ej. receta de 850 g → unidad
-  de 56.6 g).
-- Combinar 2+ recetas (base de la reformulación).
+  de 56.6 g). **UI lista (2026-12-23):** bloque "Reformular" en la sección
+  Fórmula del detalle (peso objetivo + tabla de gramajes escalados).
+- Combinar 2+ recetas (base de la reformulación). ⬜ Pendiente (futuro).
 
 ## Criterios de aceptación
 

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Recetario.App.ViewModels"
+             x:Class="Recetario.App.Vistas.PreciosInternetPage"
+             Title="Precios de internet">
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- Estado / error -->
+        <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <Label Text="{Binding TextoCargando}"
+                   FontSize="14"
+                   IsVisible="{Binding Cargando}"
+                   Style="{StaticResource TextoSuave}" />
+            <Label Text="{Binding MensajeError}"
+                   FontSize="14"
+                   TextColor="{StaticResource Peligro}"
+                   IsVisible="{Binding MensajeError, Converter={StaticResource StringNotEmpty}}" />
+        </VerticalStackLayout>
+
+        <!-- Lista de resultados por ingrediente -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Filas}"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="viewmodels:FilaPrecioInternet">
+                    <Border Style="{StaticResource Tarjeta}" Margin="0,0,0,4">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <!-- Checkbox: ¿aplicar este precio? -->
+                                <CheckBox Grid.Column="0"
+                                          IsChecked="{Binding Incluido}"
+                                          IsEnabled="{Binding Ok}"
+                                          VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding NombreIngrediente}"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextoPrincipal}"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="2"
+                                       Text="⚠️"
+                                       FontSize="18"
+                                       IsVisible="{Binding Error, Converter={StaticResource NotNullToBool}}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+
+                            <Label Text="{Binding TextoPresentacion}"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextoSecundario}" />
+
+                            <!-- Referencias encontradas -->
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding ReferenciasTexto}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label Text="{Binding}"
+                                               FontSize="13"
+                                               TextColor="{StaticResource TextoSecundario}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <!-- Promedio propuesto -->
+                            <Label Text="{Binding PromedioConvertido, StringFormat='Promedio propuesto: ${0:N2}'}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   IsVisible="{Binding Ok}" />
+
+                            <!-- Error de este ingrediente -->
+                            <Label Text="{Binding Error}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource Peligro}"
+                                   IsVisible="{Binding Error, Converter={StaticResource StringNotEmpty}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Botones -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Button Text="✅ Aplicar precios marcados"
+                    Style="{StaticResource BotonExito}"
+                    Command="{Binding AplicarCommand}"
+                    IsVisible="{Binding TieneResultados}" />
+            <Button Text="🔄 Buscar de nuevo"
+                    Command="{Binding BuscarCommand}"
+                    IsVisible="{Binding NoCargando}" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

@@ -206,6 +206,136 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     private string avisoFormulas = string.Empty;
 
     // ============================================================
+    // REFORMULACIÓN (escalar la fórmula a un peso objetivo)
+    // ============================================================
+
+    /// <summary>
+    /// Peso total objetivo de la corrida en gramos (texto del Entry).
+    /// Ej.: 15 pax × 56.6 g = 849 g. Vacío = la tabla escalada no aparece.
+    /// </summary>
+    [ObservableProperty]
+    private string pesoObjetivoTexto = string.Empty;
+
+    /// <summary>
+    /// Error de parseo/cálculo del escalado. Vacío = todo bien.
+    /// </summary>
+    [ObservableProperty]
+    private string errorEscalado = string.Empty;
+
+    /// <summary>
+    /// Tabla con los gramajes escalados al peso objetivo:
+    /// fila 0 = encabezado (Ingrediente | Nuevo peso (g)), resto = ingredientes.
+    /// </summary>
+    [ObservableProperty]
+    private List<FilaComparativaVista> tablaEscalada = [];
+
+    /// <summary>
+    /// Botón "Escalar fórmula": parsea el peso objetivo y calcula los
+    /// gramajes nuevos con ServicioFormulas.Escalar sobre las fuentes visibles.
+    /// Errores en pantalla (ErrorEscalado), nunca tumba la app.
+    /// </summary>
+    [RelayCommand]
+    private void EscalarFormula()
+    {
+        ErrorEscalado = string.Empty;
+
+        if (!TryParseDecimal(PesoObjetivoTexto, out decimal pesoObjetivo) || pesoObjetivo <= 0)
+        {
+            ErrorEscalado = "El peso objetivo debe ser un número mayor que cero (en gramos).";
+            TablaEscalada = [];
+            return;
+        }
+
+        List<Fuente> fuentes = FuentesVisibles();
+        if (fuentes.Count == 0)
+        {
+            ErrorEscalado = "Selecciona una fuente primero.";
+            TablaEscalada = [];
+            return;
+        }
+
+        try
+        {
+            // Con una sola fuente (o la primera visible) se escala directo;
+            // en modo VS se escala cada fuente incluida y se muestran en columnas.
+            List<(string Nombre, List<RenglonFormula> Renglones)> escaladas = new List<(string, List<RenglonFormula>)>();
+            foreach (Fuente fuente in fuentes)
+            {
+                try
+                {
+                    List<RenglonFormula> renglones = servicioFormulas.Escalar(fuente, pesoObjetivo);
+                    escaladas.Add((fuente.Nombre, renglones));
+                }
+                catch (Exception ex)
+                {
+                    // Misma tolerancia que las fórmulas: una fuente con datos
+                    // incompletos se avisa, no tumba el cálculo de las demás.
+                    ErrorEscalado = $"⚠️ La fuente '{fuente.Nombre}' no se pudo escalar: {ex.Message}";
+                }
+            }
+
+            if (escaladas.Count == 0)
+            {
+                TablaEscalada = [];
+                return;
+            }
+
+            TablaEscalada = ConstruirTablaEscalada(escaladas);
+        }
+        catch (Exception ex)
+        {
+            ErrorEscalado = ex.Message;
+            TablaEscalada = [];
+        }
+    }
+
+    /// <summary>
+    /// Arma la tabla de gramajes escalados: Ingrediente | peso nuevo (una
+    /// fuente) o Ingrediente | F1: peso | F2: peso (varias fuentes).
+    /// </summary>
+    private List<FilaComparativaVista> ConstruirTablaEscalada(List<(string Nombre, List<RenglonFormula> Renglones)> escaladas)
+    {
+        List<FilaComparativaVista> tabla = new List<FilaComparativaVista>();
+
+        // Encabezado: con una fuente "Ingrediente | Nuevo peso (g)";
+        // con varias, el nombre de cada fuente.
+        List<string> encabezado = new List<string> { escaladas.Count == 1 ? "Nuevo peso (g)" : escaladas[0].Nombre };
+        if (escaladas.Count > 1)
+        {
+            encabezado.Add(escaladas[1].Nombre);
+        }
+        tabla.Add(new FilaComparativaVista { EsEncabezado = true, PrimeraColumna = "Ingrediente", Valores = encabezado });
+
+        // Union de nombres de ingredientes (las fuentes pueden diferir).
+        List<string> nombres = escaladas
+            .SelectMany(e => e.Renglones)
+            .Select(r => r.NombreIngrediente)
+            .Distinct()
+            .ToList();
+
+        foreach (string nombre in nombres)
+        {
+            List<string> valores = new List<string>();
+            foreach ((string nombreFuente, List<RenglonFormula> renglones) in escaladas)
+            {
+                RenglonFormula? renglon = renglones.FirstOrDefault(r => r.NombreIngrediente == nombre);
+                valores.Add(renglon == null
+                    ? string.Empty
+                    : renglon.Gramos.ToString("0.##"));
+            }
+
+            tabla.Add(new FilaComparativaVista
+            {
+                EsEncabezado = false,
+                PrimeraColumna = nombre,
+                Valores = valores
+            });
+        }
+
+        return tabla;
+    }
+
+    // ============================================================
     // COSTOS
     // ============================================================
 

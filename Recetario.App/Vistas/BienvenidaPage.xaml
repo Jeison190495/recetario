@@ -7,9 +7,13 @@
     <ScrollView>
         <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
 
-            <!-- Cabecera -->
+            <!-- Cabecera: logo de la app (mismo del menú lateral) -->
             <VerticalStackLayout Spacing="6">
-                <Label Text="🧁 Recetario"
+                <Image Source="logo_flyout.png"
+                       WidthRequest="56"
+                       HeightRequest="56"
+                       HorizontalOptions="Start" />
+                <Label Text="Recetario"
                        FontSize="36"
                        FontAttributes="Bold"
                        TextColor="{StaticResource TextoPrincipal}" />
@@ -24,7 +28,7 @@
                     <TapGestureRecognizer Command="{Binding IrARecetasCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="📖" FontSize="34" VerticalOptions="Center" />
+                    <Image Source="recetas.png" WidthRequest="34" HeightRequest="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Recetas" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
                         <Label Text="Visualiza las recetas que ya creaste" FontSize="14" Style="{StaticResource TextoSuave}" />
@@ -41,7 +45,7 @@
                     <TapGestureRecognizer Command="{Binding CrearRecetaCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="✨" FontSize="34" VerticalOptions="Center" />
+                    <Image Source="crear.png" WidthRequest="34" HeightRequest="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Crear receta" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Tertiary}" />
                         <Label Text="Detalles → fuente → ingredientes → pasos" FontSize="14" Style="{StaticResource TextoSuave}" />
@@ -55,7 +59,7 @@
                     <TapGestureRecognizer Command="{Binding IrAIngredientesCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="🥚" FontSize="34" VerticalOptions="Center" />
+                    <Image Source="ingredientes.png" WidthRequest="34" HeightRequest="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Ingredientes" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
                         <Label Text="Catálogo, precios y búsqueda" FontSize="14" Style="{StaticResource TextoSuave}" />
@@ -69,10 +73,10 @@
                     <TapGestureRecognizer Command="{Binding IrAFuentesCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="📚" FontSize="34" VerticalOptions="Center" />
+                    <Image Source="fuentes.png" WidthRequest="34" HeightRequest="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Fuentes" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
-                        <Label Text="Libros, webs y personas de donde salen tus recetas" FontSize="14" Style="{StaticResource TextoSuave}" />
+                        <Label Text="Libros, webs y personas que te inspiran" FontSize="14" Style="{StaticResource TextoSuave}" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </Border>
@@ -83,7 +87,7 @@
                     <TapGestureRecognizer Command="{Binding IrAEmpaquesCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="16">
-                    <Label Text="📦" FontSize="34" VerticalOptions="Center" />
+                    <Image Source="empaques.png" WidthRequest="34" HeightRequest="34" VerticalOptions="Center" />
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Empaques" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
                         <Label Text="Cajas y bolsas para vender tus productos" FontSize="14" Style="{StaticResource TextoSuave}" />

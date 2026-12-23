@@ -16,11 +16,13 @@
                    Text="{Binding TextoBusqueda}"
                    SearchCommand="{Binding CargarIngredientesCommand}" />
 
-        <!-- Lista de ingredientes -->
+        <!-- Lista de ingredientes (Padding inferior: evita que la última
+             tarjeta quede tapada por el botón fijo) -->
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding Ingredientes}"
                         SelectionMode="None"
-                        EmptyView="{Binding MensajeVacio}">
+                        EmptyView="{Binding MensajeVacio}"
+                        Margin="0,0,0,4">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="entidades:Ingrediente">
                     <Border StrokeThickness="1"
@@ -82,9 +84,13 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <!-- Botón nuevo ingrediente -->
-        <Button Grid.Row="2"
-                Text="+ Nuevo ingrediente"
-                Command="{Binding NuevoIngredienteCommand}" />
+        <!-- Botones: precios de internet + nuevo ingrediente -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Button Text="🌐 Buscar precios en internet"
+                    Style="{StaticResource BotonDestacado}"
+                    Command="{Binding BuscarPreciosCommand}" />
+            <Button Text="+ Nuevo ingrediente"
+                    Command="{Binding NuevoIngredienteCommand}" />
+        </VerticalStackLayout>
     </Grid>
 </ContentPage>

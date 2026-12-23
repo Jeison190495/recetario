@@ -5,7 +5,24 @@
       "Bash(dotnet build:*)",
       "Bash(dotnet test:*)",
       "Bash(sleep:*)",
-      "Bash(sqlite3:*)"
+      "Bash(sqlite3:*)",
+      "Bash(adb shell:*)",
+      "Bash(adb:*)",
+      "Bash(/home/jeison/Android/Sdk/emulator/emulator:*)",
+      "Bash(adb exec-out:*)",
+      "Bash(adb shell input:*)",
+      "Bash(adb shell monkey:*)",
+      "Bash(adb shell uiautomator:*)",
+      "Bash(adb shell screencap:*)",
+      "Bash(adb shell run-as:*)",
+      "Bash(adb shell am:*)",
+      "Bash(adb shell dumpsys:*)",
+      "Bash(adb shell logcat:*)",
+      "Bash(adb devices:*)",
+      "Bash(adb install:*)",
+      "Bash(adb uninstall:*)",
+      "Bash(adb start-server:*)",
+      "Bash(dotnet ef:*)"
     ]
   }
 }

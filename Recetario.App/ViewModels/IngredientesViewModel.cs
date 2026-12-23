@@ -61,4 +61,11 @@ public partial class IngredientesViewModel : ViewModelBase
     {
         await Shell.Current.GoToAsync("ingredientes/editar");
     }
+
+    /// <summary>Botón "🌐 Buscar precios en internet": abre la pantalla de aprobación.</summary>
+    [RelayCommand]
+    private async Task BuscarPreciosAsync()
+    {
+        await Shell.Current.GoToAsync("precios-internet");
+    }
 }

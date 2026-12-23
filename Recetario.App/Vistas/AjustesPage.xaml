@@ -43,6 +43,12 @@
                            Placeholder="Ej. el nombre del modelo a usar" />
                 </VerticalStackLayout>
 
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Ciudad para precios (opcional)" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                    <Entry Text="{Binding Ciudad}"
+                           Placeholder="Ej. Bogotá (vacío = Colombia)" />
+                </VerticalStackLayout>
+
                 <Label Text="{Binding TextoEstado}"
                        FontSize="13"
                        TextColor="{StaticResource TextoSecundario}" />

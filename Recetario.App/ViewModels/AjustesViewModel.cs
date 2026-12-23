@@ -21,6 +21,7 @@ public partial class AjustesViewModel : ViewModelBase
         proveedor = Preferences.Get("ajustes_proveedor", "(ninguno)");
         apiKey = Preferences.Get("ajustes_apikey", string.Empty);
         modelo = Preferences.Get("ajustes_modelo", string.Empty);
+        ciudad = Preferences.Get("ajustes_ciudad", string.Empty);
     }
 
     /// <summary>Lista para el picker de proveedor.</summary>
@@ -47,6 +48,10 @@ public partial class AjustesViewModel : ViewModelBase
 
     [ObservableProperty]
     private string modelo;
+
+    /// <summary>Ciudad para la búsqueda de precios (texto libre, ej. "Bogotá").</summary>
+    [ObservableProperty]
+    private string ciudad;
 
     /// <summary>¿Hay proveedor configurado? (para el texto de estado).</summary>
     public bool TieneProveedor => Proveedor != "(ninguno)" && !string.IsNullOrWhiteSpace(ApiKey);
@@ -79,6 +84,7 @@ public partial class AjustesViewModel : ViewModelBase
         Preferences.Set("ajustes_proveedor", Proveedor);
         Preferences.Set("ajustes_apikey", ApiKey ?? string.Empty);
         Preferences.Set("ajustes_modelo", Modelo ?? string.Empty);
+        Preferences.Set("ajustes_ciudad", Ciudad ?? string.Empty);
         RefrescarEstado();
     }
 }

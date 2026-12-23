@@ -63,7 +63,14 @@ Core no referencia nada de MAUI ni de EF: es C# puro, portable y testeable.
 | Costos en detalle (PAX, merma, mano de obra, ganancia) | ✅ Completo (2026-12-19) |
 | Comparación de fuentes (toggle VS + tabla comparativa) | ✅ Completo (2026-12-20) |
 | Fuente activa en wizard (sección 3 muestra solo la fuente elegida) | ✅ Completo (2026-12-21) |
-| Empaques en UI (formulario + cálculo en pantalla) | ⬜ Pendiente (entidad y migración listas) |
+| Empaques en UI (catálogo CRUD: lista + crear/editar/eliminar) | ✅ Completo (2026-12-22) |
+| Filtros en Mis recetas (fuente, categoría, dificultad + leyendas) | ✅ Completo (2026-12-22) |
+| Tarjetas rediseñadas (Mis recetas e Ingredientes: franja de color, badge, chevron) | ✅ Completo (2026-12-22) |
+| Precios de referencia sembrados (sin internet) + tabla PreciosReferencia | ✅ Completo (2026-12-22) |
+| Pantalla de Ajustes (proveedor/API key/modelo opcionales, en el teléfono) | ✅ Completo (2026-12-22) |
+| Icono de app (monograma R blanco sobre negro #111418) | ✅ Completo (2026-12-22) |
+| Búsqueda de precios por internet (usa la API key del usuario de Ajustes) | ⬜ Pendiente (puerta futura) |
+| Empaques en cálculo de costos (usar el empaque de la receta) | ⬜ Pendiente |
 | Reformulación de fórmulas | ⬜ Pendiente (siguiente módulo) |
 | Manejo global de excepciones + endurecer parseo de formularios | ⬜ Pendiente (seguridad, para el final) |
 | Warnings de build (DisplayAlert obsoleto, NuGet vulnerables) | ⬜ Pendiente (para el final, decisión de Jeison) |
@@ -110,6 +117,11 @@ Flujo: `test → dev → main`.
 - **Seed de catálogos** al primer arranque (`DbSeeder.Seed()` en MauiProgram, idempotente):
   unidades (gr, kg, lb, oz, ml, lt, taza, cucharada, cucharadita, und),
   conversiones base, categorías (7) y dificultades (3).
+- **Seed de ingredientes con precios (2026-12-22):** 10 ingredientes básicos con
+  presentación comercial + 3-4 precios reales de tiendas colombianas
+  (D1, Ara, Jumbo, Éxito, Carulla) en `PreciosReferencia` + promedio como
+  `ValorPresentacion`. Completa ingredientes viejos en ceros; respeta los
+  editados por el usuario. Sin internet ni API keys.
 - **Precisión decimal:** (18,2) en columnas monetarias y cantidades.
 - **Manifest Android:** sin permisos de red (app 100% offline por ahora),
   `allowBackup="false"` (la BD no sale del sandbox en backups; respaldos con

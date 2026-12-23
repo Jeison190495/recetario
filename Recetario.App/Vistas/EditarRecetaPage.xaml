@@ -233,6 +233,11 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Guardar receta: confirma que todo quedó guardado -->
+            <Button Text="💾 Guardar receta"
+                    Style="{StaticResource BotonExito}"
+                    Command="{Binding GuardarRecetaCommand}" />
+
             <Button Text="Volver"
                     Style="{StaticResource BotonDestacado}"
                     Command="{Binding CancelarCommand}" />

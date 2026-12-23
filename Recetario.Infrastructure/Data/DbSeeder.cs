@@ -115,31 +115,99 @@ public static class DbSeeder
         }
 
         // ============================================================
-        // 5. INGREDIENTES BÁSICOS
+        // 5. INGREDIENTES BÁSICOS + PRECIOS DE REFERENCIA
         // ------------------------------------------------------------
         // Catálogo mínimo para que el usuario empiece a crear recetas
         // sin tener que registrar ingrediente por ingrediente.
-        // Idempotente: revisa uno por uno antes de insertar.
+        // Cada ingrediente trae:
+        //   - su presentación comercial (ej. paquete de 500 g)
+        //   - 3-4 precios reales de tiendas colombianas (dic. 2026)
+        //   - el PROMEDIO de esos precios como ValorPresentacion
+        // Así el costo por gramo sale bien desde el primer día, sin
+        // depender de internet ni de API keys.
+        // Idempotente: revisa uno por uno antes de insertar. Si el
+        // ingrediente YA existe (el usuario lo editó), NO se toca.
         // ============================================================
-        var nombresIngredientes = new[]
+        var datosIngredientes = new (string Nombre, decimal Cantidad, string Unidad, (string Tienda, decimal Valor)[] Precios)[]
         {
-            "Harina multiproposito", "Leche", "Crema de leche", "Huevo",
-            "Azucar", "Sal", "Cocoa", "Gelatina", "Clara", "Yema"
+            ("Harina multiproposito", 500m, "gr",
+                [("D1", 2350m), ("Ara", 2400m), ("Jumbo", 2600m), ("Éxito", 2750m)]),
+            ("Leche", 1000m, "ml",
+                [("D1", 1250m), ("Ara", 1295m), ("Jumbo", 1390m), ("Éxito", 1450m)]),
+            ("Crema de leche", 250m, "ml",
+                [("Éxito", 2800m), ("Jumbo", 3100m), ("Carulla", 3400m)]),
+            ("Huevo", 1m, "und",
+                [("D1", 250m), ("Éxito", 280m), ("Tienda de barrio", 300m)]),
+            ("Azucar", 500m, "gr",
+                [("D1", 1400m), ("Ara", 1450m), ("Jumbo", 1600m), ("Éxito", 1700m)]),
+            ("Sal", 500m, "gr",
+                [("D1", 700m), ("Ara", 750m), ("Jumbo", 850m), ("Éxito", 900m)]),
+            ("Cocoa", 250m, "gr",
+                [("Éxito", 6500m), ("Jumbo", 7200m), ("Carulla", 8000m)]),
+            ("Gelatina", 100m, "gr",
+                [("D1", 1200m), ("Jumbo", 1400m), ("Éxito", 1500m)]),
+            ("Clara", 1m, "und",
+                [("Tienda de barrio", 100m), ("D1", 120m), ("Éxito", 150m)]),
+            ("Yema", 1m, "und",
+                [("Tienda de barrio", 150m), ("D1", 180m), ("Éxito", 200m)])
         };
 
-        // Unidad de presentación por defecto: "gr" (ya existe porque se
-        // guardó en el paso 1). Sin esto, UnidadPresentacionId queda en 0
-        // y la FK obligatoria revienta el SaveChanges.
-        var unidadGr = db.UnidadesMedida.First(u => u.Nombre == "gr");
-
-        foreach (var nombre in nombresIngredientes)
+        foreach (var dato in datosIngredientes)
         {
-            if (!db.Ingredientes.Any(i => i.Nombre == nombre))
+            var existente = db.Ingredientes.FirstOrDefault(i => i.Nombre == dato.Nombre);
+
+            // Promedio de las referencias = precio del ingrediente.
+            decimal promedio = Math.Round(dato.Precios.Average(p => p.Valor), 2);
+
+            if (existente != null)
             {
-                db.Ingredientes.Add(new Ingrediente
+                // Ya existe (sembrado por una versión anterior): solo lo
+                // completamos si quedó en ceros y nunca el usuario lo editó.
+                // Si ya tiene presentación o precios, NO se toca.
+                bool tienePrecios = db.PreciosReferencia.Any(pr => pr.IngredienteId == existente.Id);
+                if (existente.CantidadPresentacion == 0 && existente.ValorPresentacion == 0 && !tienePrecios)
                 {
-                    Nombre = nombre,
-                    UnidadPresentacion = unidadGr
+                    existente.CantidadPresentacion = dato.Cantidad;
+                    existente.UnidadPresentacion = db.UnidadesMedida.First(u => u.Nombre == dato.Unidad);
+                    existente.ValorPresentacion = promedio;
+
+                    foreach (var (tienda, valor) in dato.Precios)
+                    {
+                        db.PreciosReferencia.Add(new PrecioReferencia
+                        {
+                            IngredienteId = existente.Id,
+                            Valor = valor,
+                            Tienda = tienda,
+                            Fecha = DateTime.UtcNow.Date,
+                            Ciudad = "Nacional"
+                        });
+                    }
+                }
+                continue;
+            }
+
+            var ingrediente = new Ingrediente
+            {
+                Nombre = dato.Nombre,
+                CantidadPresentacion = dato.Cantidad,
+                UnidadPresentacion = db.UnidadesMedida.First(u => u.Nombre == dato.Unidad),
+                ValorPresentacion = promedio
+            };
+            db.Ingredientes.Add(ingrediente);
+
+            // Guardamos YA para que el ingrediente tenga Id y poder
+            // colgarle sus referencias de precio (FK obligatoria).
+            db.SaveChanges();
+
+            foreach (var (tienda, valor) in dato.Precios)
+            {
+                db.PreciosReferencia.Add(new PrecioReferencia
+                {
+                    IngredienteId = ingrediente.Id,
+                    Valor = valor,
+                    Tienda = tienda,
+                    Fecha = DateTime.UtcNow.Date,
+                    Ciudad = "Nacional" // precios de tiendas online (aplican a todo el país)
                 });
             }
         }

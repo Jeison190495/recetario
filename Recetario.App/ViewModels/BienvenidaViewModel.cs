@@ -46,4 +46,11 @@ public partial class BienvenidaViewModel : ViewModelBase
     {
         await Shell.Current.GoToAsync("fuentes");
     }
+
+    /// <summary>Abre el catálogo de empaques (cajas, bolsas...).</summary>
+    [RelayCommand]
+    private async Task IrAEmpaquesAsync()
+    {
+        await Shell.Current.GoToAsync("empaques");
+    }
 }

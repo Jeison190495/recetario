@@ -40,6 +40,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ServicioRecetas>();
 		builder.Services.AddSingleton<ServicioCatalogos>();
 		builder.Services.AddSingleton<ServicioIngredientes>();
+		builder.Services.AddSingleton<ServicioEmpaques>();
 
 		// Motor de fórmulas: necesita ConversionService armado con las
 		// conversiones del catálogo y la unidad gramo (base de masa).
@@ -81,6 +82,16 @@ public static class MauiProgram
 		builder.Services.AddTransient<Vistas.BienvenidaPage>();
 		builder.Services.AddTransient<Vistas.IngredientesPage>();
 		builder.Services.AddTransient<Vistas.EditarIngredientePage>();
+
+		// Módulo de empaques (catálogo + formulario).
+		builder.Services.AddTransient<EmpaquesViewModel>();
+		builder.Services.AddTransient<EditarEmpaqueViewModel>();
+		builder.Services.AddTransient<Vistas.EmpaquesPage>();
+		builder.Services.AddTransient<Vistas.EditarEmpaquePage>();
+
+		// Ajustes (configuración opcional de búsqueda de precios por internet).
+		builder.Services.AddTransient<AjustesViewModel>();
+		builder.Services.AddTransient<Vistas.AjustesPage>();
 
 		// ============================================================
 		// ARRANQUE DE LA BD: migrar + sembrar

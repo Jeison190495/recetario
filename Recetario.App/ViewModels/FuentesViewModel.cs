@@ -54,4 +54,22 @@ public partial class FuentesViewModel : ViewModelBase
         // El wizard recibe el nombre de la fuente por query y la preselecciona.
         await Shell.Current.GoToAsync($"recetas/editar?fuente={Uri.EscapeDataString(fuente.Nombre)}");
     }
+
+    /// <summary>
+    /// Tap en la tarjeta de una fuente: abre "Mis recetas" filtrado por esa fuente.
+    /// </summary>
+    [RelayCommand]
+    private async Task VerRecetasDeFuenteAsync(FuenteResumen fuente)
+    {
+        await EjecutarSeguroAsync(() => VerRecetasDeFuenteSeguroAsync(fuente));
+    }
+
+    private async Task VerRecetasDeFuenteSeguroAsync(FuenteResumen fuente)
+    {
+        if (fuente == null)
+            return;
+
+        // La lista de recetas recibe el filtro por query (?fuente=Nombre).
+        await Shell.Current.GoToAsync($"///MainPage?fuente={Uri.EscapeDataString(fuente.Nombre)}");
+    }
 }

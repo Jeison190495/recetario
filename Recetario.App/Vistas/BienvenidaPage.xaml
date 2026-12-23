@@ -77,6 +77,20 @@
                 </HorizontalStackLayout>
             </Border>
 
+            <!-- Tarjeta: Empaques -->
+            <Border Style="{StaticResource Tarjeta}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding IrAEmpaquesCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="16">
+                    <Label Text="📦" FontSize="34" VerticalOptions="Center" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Empaques" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextoPrincipal}" />
+                        <Label Text="Cajas y bolsas para vender tus productos" FontSize="14" Style="{StaticResource TextoSuave}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -65,6 +65,7 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(NombresFuentes));
         OnPropertyChanged(nameof(MostrarSelectorFuentes));
+        OnPropertyChanged(nameof(SinFuentes));
     }
 
     [ObservableProperty]
@@ -94,6 +95,9 @@ public partial class DetalleRecetaViewModel : ViewModelBase
 
     /// <summary>Si hay más de una fuente, se muestra el selector; con 1 sola no hace falta.</summary>
     public bool MostrarSelectorFuentes => Fuentes.Count > 1;
+
+    /// <summary>True si la receta no tiene ninguna fuente (para el aviso en pantalla).</summary>
+    public bool SinFuentes => Fuentes.Count == 0;
 
     /// <summary>Nombres de las fuentes para el picker (modo normal).</summary>
     public List<string> NombresFuentes => Fuentes.Select(f => f.Nombre).ToList();
@@ -194,6 +198,13 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     [ObservableProperty]
     private List<FilaComparativaVista> tablaFormula = [];
 
+    /// <summary>
+    /// Aviso visible cuando alguna fuente no se pudo calcular (datos
+    /// incompletos, conversión inexistente...). Vacío = todo bien.
+    /// </summary>
+    [ObservableProperty]
+    private string avisoFormulas = string.Empty;
+
     // ============================================================
     // COSTOS
     // ============================================================
@@ -226,6 +237,10 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     // SECCIONES COLAPSABLES (paneles desplegables)
     // ============================================================
 
+    /// <summary>Sección de fuentes abierta/cerrada (encima de ingredientes).</summary>
+    [ObservableProperty]
+    private bool seccionFuentesAbierta = true;
+
     /// <summary>Sección de ingredientes abierta/cerrada.</summary>
     [ObservableProperty]
     private bool seccionIngredientesAbierta = true;
@@ -241,6 +256,10 @@ public partial class DetalleRecetaViewModel : ViewModelBase
     /// <summary>Sección de costos abierta/cerrada.</summary>
     [ObservableProperty]
     private bool seccionCostosAbierta;
+
+    /// <summary>Tap en el encabezado de fuentes: abre/cierra.</summary>
+    [RelayCommand]
+    private void AlternarSeccionFuentes() => SeccionFuentesAbierta = !SeccionFuentesAbierta;
 
     /// <summary>Tap en el encabezado de ingredientes: abre/cierra.</summary>
     [RelayCommand]
@@ -393,12 +412,14 @@ public partial class DetalleRecetaViewModel : ViewModelBase
 
     /// <summary>
     /// Calcula la fórmula de cada fuente con la vista activa del toggle.
-    /// Si algo falla (ej. un ingrediente en "und" que no se puede convertir a
-    /// gramos), deja Formulas vacía y muestra el error — no tumba la pantalla.
+    /// Si algo falla (ej. un ingrediente sin cantidad/unidad, o una
+    /// presentación del catálogo en 0), la fuente se omite y se avisa en
+    /// pantalla — NUNCA tumba la pantalla.
     /// </summary>
     private void CalcularFormulas()
     {
         List<FormulaFuenteVista> resultado = new List<FormulaFuenteVista>();
+        List<string> avisos = new List<string>();
 
         foreach (Fuente fuente in FuentesSeleccion.Where(s => s.Incluida && s.Fuente != null).Select(s => s.Fuente!))
         {
@@ -414,14 +435,21 @@ public partial class DetalleRecetaViewModel : ViewModelBase
                     Renglones = renglones
                 });
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
-                // Fuente problemática: se omite y se avisa (no tumba la pantalla).
+                // Fuente problemática (datos incompletos, conversión inexistente,
+                // presentación en 0...): se omite y se avisa. Antes solo se
+                // atrapaba ArgumentException y las demás excepciones se escapaban
+                // → crash al seleccionar fuente en el picker.
+                avisos.Add($"{fuente.Nombre}: {ex.Message}");
                 Debug.WriteLine($"Fórmula omitida para '{fuente.Nombre}': {ex.Message}");
             }
         }
 
         Formulas = resultado;
+        AvisoFormulas = avisos.Count > 0
+            ? "⚠️ Algunas fuentes no se pudieron calcular (revisa cantidad/unidad de sus ingredientes):\n" + string.Join("\n", avisos)
+            : string.Empty;
     }
 
     /// <summary>
@@ -532,6 +560,7 @@ public partial class DetalleRecetaViewModel : ViewModelBase
 
         // Calcula la fórmula de cada fuente visible (omitiendo las que fallan).
         List<(string Nombre, List<RenglonFormula> Renglones)> formulas = new List<(string, List<RenglonFormula>)>();
+        List<string> avisos = new List<string>();
         foreach (Fuente fuente in fuentes)
         {
             try
@@ -541,11 +570,18 @@ public partial class DetalleRecetaViewModel : ViewModelBase
                     : servicioFormulas.CalcularVistaPastelero(fuente);
                 formulas.Add((fuente.Nombre, renglones));
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
+                // Cualquier error (datos incompletos, conversión inexistente,
+                // presentación en 0...) omite la fuente y avisa — no crashea.
+                avisos.Add($"{fuente.Nombre}: {ex.Message}");
                 Debug.WriteLine($"Fórmula omitida para '{fuente.Nombre}': {ex.Message}");
             }
         }
+
+        AvisoFormulas = avisos.Count > 0
+            ? "⚠️ Algunas fuentes no se pudieron calcular (revisa cantidad/unidad de sus ingredientes):\n" + string.Join("\n", avisos)
+            : string.Empty;
 
         if (formulas.Count == 0)
         {

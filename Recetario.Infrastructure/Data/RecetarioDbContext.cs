@@ -23,6 +23,7 @@ public class RecetarioDbContext : DbContext
     public DbSet<Unidad> UnidadesMedida => Set<Unidad>();
     public DbSet<ConversionUnidad> ConversionesUnidad => Set<ConversionUnidad>();
     public DbSet<Empaque> Empaques => Set<Empaque>();
+    public DbSet<PrecioReferencia> PreciosReferencia => Set<PrecioReferencia>();
 
 
     // 3. Override de OnModelCreating(ModelBuilder) para la configuración
@@ -48,6 +49,7 @@ public class RecetarioDbContext : DbContext
         modelBuilder.Entity<ConceptoCosto>().Property(cc => cc.Cantidad).HasPrecision(18, 2);
         modelBuilder.Entity<RecetaIngrediente>().Property(ri => ri.Cantidad).HasPrecision(18, 2);
         modelBuilder.Entity<RecetaIngrediente>().Property(ri => ri.Porcentaje).HasPrecision(18, 2);
+        modelBuilder.Entity<PrecioReferencia>().Property(pr => pr.Valor).HasPrecision(18, 2);
 
         // ============================================================
         // RELACIONES (cascade = borra en cadena, restrict = protege catálogos)
@@ -146,6 +148,15 @@ public class RecetarioDbContext : DbContext
             .WithMany()
             .HasForeignKey(i => i.UnidadPresentacionId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // 12. PrecioReferencia → Ingrediente (cascade)
+        //    "una referencia de precio pertenece a UN ingrediente; si borras el
+        //    ingrediente, se borran sus referencias de precio (son su historial)"
+        modelBuilder.Entity<PrecioReferencia>()
+            .HasOne(pr => pr.Ingrediente)
+            .WithMany()
+            .HasForeignKey(pr => pr.IngredienteId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
 

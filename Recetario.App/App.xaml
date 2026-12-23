@@ -15,6 +15,7 @@
             <convertidores:FlechaSeccionConverter x:Key="FlechaSecciones" />
             <convertidores:NotNullToBoolConverter x:Key="NotNullToBool" />
             <convertidores:BoolABoldConverter x:Key="BoolABold" />
+            <convertidores:DecimalLimpioConverter x:Key="DecimalLimpio" />
             <convertidores:InversoBoolConverter x:Key="InversoBool" />
         </ResourceDictionary>
     </Application.Resources>

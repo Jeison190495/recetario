@@ -29,4 +29,12 @@
         <ShellContent ContentTemplate="{DataTemplate vistas:FuentesPage}" />
     </FlyoutItem>
 
+    <FlyoutItem Title="Empaques" Route="empaques">
+        <ShellContent ContentTemplate="{DataTemplate vistas:EmpaquesPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Ajustes" Route="ajustes">
+        <ShellContent ContentTemplate="{DataTemplate vistas:AjustesPage}" />
+    </FlyoutItem>
+
 </Shell>

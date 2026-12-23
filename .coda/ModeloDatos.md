@@ -89,6 +89,24 @@ Navegación: `List<Fuente>`, `List<Proceso>`, `List<Costo>`, `Empaque`.
 > CantidadPresentacion + UnidadPresentacion. Relación con Unidad: **restrict**
 > (no se puede borrar una unidad que usa un ingrediente).
 
+### PrecioReferencia (nuevo 2026-12-22, migración `AgregaPrecioReferencia`)
+| Campo | Tipo | Notas |
+|---|---|---|
+| Id | int (PK) | |
+| IngredienteId | int (FK → Ingrediente) | borrado en cascada (es el historial de precios del ingrediente) |
+| Valor | decimal (18,2) | precio de la referencia |
+| Tienda | string | ej. "D1", "Ara", "Jumbo", "Éxito", "Carulla" |
+| Fecha | DateTime | cuándo se registró |
+| Ciudad | string? | "Nacional" para precios de tiendas online |
+
+> **Precios sin internet (decisión 2026-12-22):** el DbSeeder siembra 3-4
+> referencias reales por ingrediente básico y guarda el **promedio** como
+> `ValorPresentacion`. También **completa** ingredientes viejos que estén en
+> ceros (Cantidad=0 y Valor=0 y sin referencias), pero **respeta** los que el
+> usuario ya editó. La búsqueda por internet queda como puerta futura: cada
+> usuario configura su propio proveedor/API key en la pantalla de Ajustes
+> (guardada solo en el teléfono, nunca en el código ni GitHub).
+
 ### Unidad (catálogo)
 | Campo | Tipo |
 |---|---|
@@ -164,5 +182,6 @@ Receta N─1 Dificultad
 Receta N─1 Empaque (opcional)
 RecetaIngrediente N─1 Unidad
 Ingrediente N─1 Unidad (UnidadPresentacion)
+Ingrediente 1─N PrecioReferencia (cascade)
 ConversionUnidad: Unidad → Unidad (con Factor)
 ```

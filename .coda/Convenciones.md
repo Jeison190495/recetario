@@ -63,6 +63,20 @@
 - **Navegación Shell**: a ShellContent con prefijo `///` (`GoToAsync("///MainPage")`);
   a rutas registradas (`recetas/editar`, `ingredientes`) relativas sin prefijo.
   Al volver con `GoToAsync("..")` recargar datos en `OnAppearing` del code-behind.
+- **Tarjetas de lista (patrón visual acordado 2026-12-22):** Border
+  `RoundRectangle 14` + `Stroke="{StaticResource Borde}"` + `Padding="0"` +
+  Grid `6,*` con franja de color (BoxView) a la izquierda; nombre bold +
+  chevron `›`; badge (FondoPanelAlt, RoundRectangle 10, Padding 10,3) para
+  datos secundarios; precio en `Tertiary` (amarillo). Usado en Mis recetas
+  (franja Primary) e Ingredientes (franja Secondary).
+- **Números en UI**: sin ceros finales (`500.0` → `500`) con
+  `DecimalLimpioConverter` (registrado en App.xaml como `DecimalLimpio`;
+  acepta `ConverterParameter=$` para precios).
+- **Leyendas sobre pickers**: cada filtro lleva un Label de 12px
+  `TextoSecundario` encima (no títulos de sección grandes).
+- **API keys**: NUNCA en el código ni en el repo. La configuración de
+  proveedor/llave/modelo del usuario vive en `Preferences` del teléfono
+  (pantalla de Ajustes); sin configurar, la app funciona 100% local.
 
 ## Pruebas (Recetario.Core.Tests)
 

@@ -43,7 +43,12 @@ public class ServicioRecetas(RecetarioDbContext db)
     // ============================================================
 
     /// <summary>Listado para la pantalla principal (con categoría para el badge).</summary>
-    public List<Receta> ListarRecetas(string? textoBusqueda = null)
+    /// <param name="textoBusqueda">Filtra por nombre (búsqueda de la pantalla).</param>
+    /// <param name="nombreFuente">Si viene, solo recetas que tengan una fuente con ese nombre.</param>
+    /// <param name="categoriaId">Si viene (>0), solo recetas de esa categoría.</param>
+    /// <param name="dificultadId">Si viene (>0), solo recetas de esa dificultad.</param>
+    public List<Receta> ListarRecetas(string? textoBusqueda = null, string? nombreFuente = null,
+        int? categoriaId = null, int? dificultadId = null)
     {
         var consulta = db.Recetas
             .AsNoTracking()
@@ -52,6 +57,19 @@ public class ServicioRecetas(RecetarioDbContext db)
 
         if (!string.IsNullOrWhiteSpace(textoBusqueda))
             consulta = consulta.Where(r => r.Nombre.ToLower().Contains(textoBusqueda.ToLower()));
+
+        if (!string.IsNullOrWhiteSpace(nombreFuente))
+        {
+            // ToLower() sí se traduce a SQL (ToLowerInvariant NO → error LINQ en runtime).
+            string nombreBuscado = nombreFuente.Trim().ToLower();
+            consulta = consulta.Where(r => r.Fuentes.Any(f => f.Nombre.ToLower() == nombreBuscado));
+        }
+
+        if (categoriaId is > 0)
+            consulta = consulta.Where(r => r.CategoriaId == categoriaId);
+
+        if (dificultadId is > 0)
+            consulta = consulta.Where(r => r.DificultadId == dificultadId);
 
         return [.. consulta.OrderBy(r => r.Nombre)];
     }

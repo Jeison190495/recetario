@@ -24,36 +24,59 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="entidades:Ingrediente">
                     <Border StrokeThickness="1"
-                            Stroke="LightGray"
-                            Padding="12"
-                            Margin="0,0,0,8">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="12" />
-                        </Border.StrokeShape>
+                            Stroke="{StaticResource Borde}"
+                            Padding="0"
+                            Margin="0,0,0,12"
+                            StrokeShape="RoundRectangle 14">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer
                                 Command="{Binding AbrirIngredienteCommand, Source={RelativeSource AncestorType={x:Type viewmodels:IngredientesViewModel}}}"
                                 CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding Nombre}"
-                                   FontSize="18"
-                                   FontAttributes="Bold" />
-                            <HorizontalStackLayout Spacing="8">
-                                <Label FontSize="14"
-                                       TextColor="Gray">
-                                    <Label.Text>
-                                        <MultiBinding StringFormat="{}{0} {1}">
-                                            <Binding Path="CantidadPresentacion" />
-                                            <Binding Path="UnidadPresentacion.Nombre" />
-                                        </MultiBinding>
-                                    </Label.Text>
-                                </Label>
-                                <Label Text="{Binding ValorPresentacion, StringFormat='${0}'}"
-                                       FontSize="14"
-                                       FontAttributes="Bold" />
-                            </HorizontalStackLayout>
-                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="6,*">
+                            <!-- Franja de color a la izquierda -->
+                            <BoxView Grid.Column="0"
+                                     Color="{StaticResource Secondary}" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Padding="14,12"
+                                                 Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0"
+                                           Text="{Binding Nombre}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextoPrincipal}" />
+                                    <Label Grid.Column="1"
+                                           Text="›"
+                                           FontSize="22"
+                                           TextColor="{StaticResource TextoSecundario}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                                <HorizontalStackLayout Spacing="8">
+                                    <!-- Badge con la presentación (ej. "500 gr") -->
+                                    <Border StrokeThickness="0"
+                                            BackgroundColor="{StaticResource FondoPanelAlt}"
+                                            StrokeShape="RoundRectangle 10"
+                                            Padding="10,3">
+                                        <Label FontSize="13"
+                                               TextColor="{StaticResource TextoSecundario}">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0} {1}">
+                                                    <Binding Path="CantidadPresentacion" Converter="{StaticResource DecimalLimpio}" />
+                                                    <Binding Path="UnidadPresentacion.Nombre" />
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                    </Border>
+                                    <!-- Precio destacado -->
+                                    <Label Text="{Binding ValorPresentacion, Converter={StaticResource DecimalLimpio}, ConverterParameter=$}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Tertiary}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Grid>
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

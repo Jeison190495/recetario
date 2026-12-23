@@ -202,6 +202,36 @@ namespace Recetario.Infrastructure.Migrations
                     b.ToTable("Ingredientes");
                 });
 
+            modelBuilder.Entity("Recetario.Core.PrecioReferencia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ciudad")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("IngredienteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tienda")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IngredienteId");
+
+                    b.ToTable("PreciosReferencia");
+                });
+
             modelBuilder.Entity("Recetario.Core.Proceso", b =>
                 {
                     b.Property<int>("Id")
@@ -375,6 +405,17 @@ namespace Recetario.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("UnidadPresentacion");
+                });
+
+            modelBuilder.Entity("Recetario.Core.PrecioReferencia", b =>
+                {
+                    b.HasOne("Recetario.Core.Ingrediente", "Ingrediente")
+                        .WithMany()
+                        .HasForeignKey("IngredienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ingrediente");
                 });
 
             modelBuilder.Entity("Recetario.Core.Proceso", b =>

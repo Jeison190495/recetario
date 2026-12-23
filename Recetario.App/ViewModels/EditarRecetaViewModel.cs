@@ -266,9 +266,12 @@ public partial class EditarRecetaViewModel : ViewModelBase
                 DificultadSeleccionada = receta.Dificultad;
                 EmpaqueSeleccionado = receta.Empaque;
 
-                // Si la receta ya tiene fuente, preselecciona la primera.
+                // Si la receta ya tiene fuente, preselecciona la primera SOLO si
+                // el usuario no acaba de elegir otra (al agregar un ingrediente
+                // se recarga todo y resetear el picker hacía que la sección 3
+                // saltara a otra fuente → parecía que no se guardaba).
                 Fuente? primeraFuente = receta.Fuentes.FirstOrDefault();
-                if (primeraFuente != null)
+                if (primeraFuente != null && string.IsNullOrWhiteSpace(FuenteSeleccionada))
                 {
                     FuenteSeleccionada = primeraFuente.Nombre;
                     MostrarNuevaFuente = false;
@@ -363,6 +366,32 @@ public partial class EditarRecetaViewModel : ViewModelBase
     private async Task CancelarAsync()
     {
         await Shell.Current.GoToAsync("..");
+    }
+
+    /// <summary>
+    /// Botón "Guardar receta" (visible siempre): guarda los detalles si hay
+    /// cambios pendientes y confirma al usuario que TODO quedó guardado.
+    /// Así el usuario sabe que no pierde lo que escribió al salir.
+    /// </summary>
+    [RelayCommand]
+    private async Task GuardarRecetaAsync()
+    {
+        await EjecutarSeguroAsync(GuardarRecetaSeguroAsync);
+    }
+
+    private async Task GuardarRecetaSeguroAsync()
+    {
+        // Receta nueva: los detalles son obligatorios (crean la receta).
+        if (RecetaId == 0)
+        {
+            await GuardarDetallesSeguroAsync();
+            return;
+        }
+
+        // Receta ya creada: re-guarda los detalles por si el usuario cambió
+        // algo (nombre, peso, empaque...). Fuente, ingredientes y pasos ya
+        // quedaron guardados en su momento (guardado progresivo).
+        await GuardarDetallesSeguroAsync();
     }
 
     // ============================================================

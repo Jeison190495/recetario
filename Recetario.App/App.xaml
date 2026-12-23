@@ -2,6 +2,7 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Recetario.App"
+             xmlns:convertidores="clr-namespace:Recetario.App.Convertidores"
              x:Class="Recetario.App.App">
     <Application.Resources>
         <ResourceDictionary>
@@ -9,6 +10,13 @@
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <convertidores:StringNotEmptyConverter x:Key="StringNotEmpty" />
+            <convertidores:FlechaSeccionConverter x:Key="FlechaSecciones" />
+            <convertidores:NotNullToBoolConverter x:Key="NotNullToBool" />
+            <convertidores:BoolABoldConverter x:Key="BoolABold" />
+            <convertidores:DecimalLimpioConverter x:Key="DecimalLimpio" />
+            <convertidores:InversoBoolConverter x:Key="InversoBool" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

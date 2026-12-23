@@ -1,8 +1,11 @@
-# 💡 Recetario de Pastelería — App multiplataforma
+# 💡 Recetario de Pastelería — App Android (.NET MAUI)
 
-> Estado: **Idea** (sin stack definido, sin fecha de arranque)
+> Estado: **En desarrollo** — CRUD, fórmulas, costos y comparación de fuentes
+> funcionando en la app; pendiente: empaques en UI y reformulación.
 > Rol de Jeison: dueño del producto y del conocimiento de dominio (pastelería).
-> Rol de Coda: ayudar a ajustar la idea, proponer arquitectura y guiar.
+> Escribe el código él mismo; Coda guía y revisa.
+> 📐 Fuente de verdad del modelo: [`.coda/ModeloDatos.md`](.coda/ModeloDatos.md)
+> 🏗️ Arquitectura y tecnologías: [`.coda/Arquitectura.md`](.coda/Arquitectura.md)
 
 ## 🎯 Objetivo
 
@@ -84,8 +87,41 @@ Basado en la hoja de cálculo real de Jeison (ver captura de referencia del
 
 ## 🗃️ Base de datos
 
-Abierta: SQLite (simple, local) o algo robusto (PostgreSQL) si la app va con
-backend. Decidir junto al stack.
+✅ DECIDIDO — **SQLite embebido** con Entity Framework Core (code-first).
+La BD nace dentro del celular al primer arranque de la app; las migraciones
+aplican el esquema automáticamente.
+
+## 🏗️ Estructura de la solución
+
+```
+Recetario.App/            ← Frontend MAUI (XAML, navegación, DI en MauiProgram)
+Recetario.Core/           ← Entidades + lógica de cálculo (costos, conversiones, reformulación)
+Recetario.Infrastructure/ ← EF Core, DbContext, repositorios (SQLite)
+```
+
+Dependencias: `App → Infrastructure → Core`.
+
+## ✅ Progreso
+
+- [x] Stack decidido: .NET MAUI + SQLite, un solo APK
+- [x] Entorno instalado: .NET 10, workload `maui-android`, JDK 17, Android SDK
+  (documentado en el manual de configuración de Arch)
+- [x] Solución creada: 3 proyectos (App, Core, Infrastructure)
+- [x] Modelo de datos diseñado y aprobado → [`ModeloDatos.md`](ModeloDatos.md)
+- [x] Entidades C# en Core (11 entidades en `Recetario.Core/Entities/`)
+- [x] Proyecto de pruebas `Recetario.Core.Tests` (xUnit) — 39/39 en verde
+- [x] Documentación interna en `.coda/` (arquitectura, convenciones, agentes, planes)
+- [x] Referencias entre proyectos conectadas (App→Infra→Core)
+- [x] DbContext + paquete EF Core SQLite en Infrastructure
+- [x] Primera migración y prueba de creación de BD
+- [x] CRUD de recetas (núcleo del recetario)
+- [x] Módulo de costos (motor + suite de 10 pruebas)
+- [x] Módulo de fórmulas (baker's percentage, panadero/pastelero)
+- [x] Comparación de fuentes (toggle VS + tabla comparativa en el detalle)
+- [x] Wizard de receta con fuente activa (cada fuente tiene sus propios ingredientes)
+- [x] Costos en pantalla (PAX, merma, mano de obra, ganancia → precio por unidad y total)
+- [ ] Empaques en UI (entidad y migración listas)
+- [ ] Reformulación de fórmulas
 
 ## ❓ Decisiones pendientes (a definir antes de arrancar)
 
@@ -93,15 +129,30 @@ backend. Decidir junto al stack.
    Jeison, C# end-to-end).
 2. **Arquitectura**: ✅ DECIDIDO — capas separadas (Core/Domain, Infrastructure,
    Frontend) que compilan juntas a **un solo APK**. SQLite embebido.
-3. **Modelo de datos**: receta → fuentes → ingredientes → unidades → conversiones
-   → precios (para el módulo de costos).
-4. **Alcance del MVP**: ¿qué se construye primero? (sugerencia: núcleo del
-   recetario primero, comparación después, reformulación al final; costos puede
-   ir temprano porque es lógica simple y de alto valor).
+3. **Modelo de datos**: ✅ DECIDIDO — ver [`ModeloDatos.md`](ModeloDatos.md).
+   Puntos clave: tabla puente `RecetaIngrediente` (una fila por ingrediente,
+   sin listas paralelas), totales calculados en vivo (no guardados), entidad
+   `Fuente` para las versiones, tabla `ConversionUnidad`, imágenes como
+   archivos en `FileSystem.AppDataDirectory` (no base64).
+4. **Alcance del MVP**: núcleo del recetario primero, luego costos (lógica
+   simple y de alto valor), después comparación y al final reformulación.
+
+## 🌿 Ramas
+
+| Rama | Uso | Regla |
+|---|---|---|
+| `main` | Producción — lista para usar | Solo recibe merges desde `dev` cuando la app está estable y probada |
+| `dev` | Desarrollo — aquí se trabaja | Rama de trabajo diaria; los módulos se integran aquí |
+| `test` | Pruebas — experimentos y validaciones | Se crea desde `dev` para probar ideas arriesgadas; si sale bien, se fusiona a `dev` |
+
+Flujo: `test → dev → main`. Nunca se commitea directo a `main`.
 
 ## 💡 Notas
 
+- 📁 Documentación interna del proyecto en [`.coda/`](.coda/README.md):
+  modelo de datos, arquitectura, convenciones, planes y artifacts.
 - Jeison tiene experiencia y conocimiento del dominio: él valida las reglas de
   negocio (nivelación, rangos, conversiones reales de pastelería).
-- Este proyecto es ideal para combinar con **docker-images** (si va con backend)
-  y para practicar front-end, que Jeison quiere aprender bien.
+- Jeison escribe el código él mismo para aprender; Coda guía, explica conceptos
+  y revisa sin corregir por él.
+- Repo público en GitHub: `jeison190495/recetario`.

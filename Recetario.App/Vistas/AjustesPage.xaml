@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Recetario.App.ViewModels"
+             x:Class="Recetario.App.Vistas.AjustesPage"
+             Title="Ajustes">
+
+    <VerticalStackLayout Padding="16" Spacing="14">
+
+        <!-- Explicación -->
+        <Border Style="{StaticResource TarjetaInterna}" Padding="14">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="🔑 Búsqueda de precios por internet (opcional)"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextoPrincipal}" />
+                <Label Text="Si configuras un proveedor de IA, la app podrá buscar precios de mercado de tus ingredientes. La llave se guarda SOLO en este teléfono: nunca se sube a GitHub ni se comparte."
+                       FontSize="13"
+                       TextColor="{StaticResource TextoSecundario}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Formulario -->
+        <Border Style="{StaticResource Tarjeta}" Padding="14">
+            <VerticalStackLayout Spacing="12">
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Proveedor" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                    <Picker Title="Proveedor"
+                            ItemsSource="{Binding NombresProveedores}"
+                            SelectedIndex="{Binding IndiceProveedor}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="API key" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                    <Entry IsPassword="True"
+                           Text="{Binding ApiKey}"
+                           Placeholder="Pega aquí tu llave (opcional)" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Modelo (opcional)" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                    <Entry Text="{Binding Modelo}"
+                           Placeholder="Ej. el nombre del modelo a usar" />
+                </VerticalStackLayout>
+
+                <Label Text="{Binding TextoEstado}"
+                       FontSize="13"
+                       TextColor="{StaticResource TextoSecundario}" />
+
+                <Button Text="Guardar ajustes"
+                        Command="{Binding GuardarCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+    </VerticalStackLayout>
+</ContentPage>

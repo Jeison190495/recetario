@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/home/jeison/Android/Sdk/platform-tools/adb:*)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet test:*)",
+      "Bash(sleep:*)",
+      "Bash(sqlite3:*)"
+    ]
+  }
+}

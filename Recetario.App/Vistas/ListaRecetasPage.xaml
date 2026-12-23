@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Recetario.App.ViewModels"
+             xmlns:entidades="clr-namespace:Recetario.Core;assembly=Recetario.Core"
+             x:Class="Recetario.App.Vistas.ListaRecetasPage"
+             Title="Mis recetas">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- Chip de filtro por fuente (solo si se llegó desde Fuentes) -->
+        <Border Grid.Row="0"
+                Style="{StaticResource TarjetaInterna}"
+                Padding="14,8"
+                IsVisible="{Binding TieneFiltroFuente}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Grid.Column="0"
+                       Text="{Binding TextoFiltroFuente}"
+                       VerticalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="✕"
+                       FontSize="16"
+                       Padding="6,0"
+                       TextColor="{StaticResource Peligro}"
+                       VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding QuitarFiltroFuenteCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+        </Border>
+
+        <!-- Búsqueda: al pulsar "buscar" del teclado, ejecuta CargarRecetasCommand -->
+        <SearchBar Grid.Row="1"
+                   Placeholder="Buscar receta por nombre..."
+                   Text="{Binding TextoBusqueda}"
+                   SearchCommand="{Binding CargarRecetasCommand}" />
+
+        <!-- Filtros: fuente, categoría y dificultad (índice 0 = "Todas") -->
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="8">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="Fuente" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                <Picker Title="Fuente"
+                        ItemsSource="{Binding NombresFuentes}"
+                        SelectedIndex="{Binding IndiceFuente}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                <Label Text="Categoría" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                <Picker Title="Categoría"
+                        ItemsSource="{Binding NombresCategorias}"
+                        SelectedIndex="{Binding IndiceCategoria}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                <Label Text="Dificultad" FontSize="12" TextColor="{StaticResource TextoSecundario}" />
+                <Picker Title="Dificultad"
+                        ItemsSource="{Binding NombresDificultades}"
+                        SelectedIndex="{Binding IndiceDificultad}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Lista de recetas -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Recetas}"
+                        SelectionMode="None"
+                        EmptyView="{Binding MensajeVacio}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="entidades:Receta">
+                    <Border StrokeThickness="1"
+                            Stroke="{StaticResource Borde}"
+                            Padding="0"
+                            Margin="0,0,0,12"
+                            StrokeShape="RoundRectangle 14">
+                        <Border.GestureRecognizers>
+                            <!-- El comando vive en el ViewModel de la página, no en la Receta:
+                                 por eso el Source apunta al ancestro del tipo ListaRecetasViewModel -->
+                            <TapGestureRecognizer
+                                Command="{Binding AbrirRecetaCommand, Source={RelativeSource AncestorType={x:Type viewmodels:ListaRecetasViewModel}}}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="6,*">
+                            <!-- Franja de color a la izquierda -->
+                            <BoxView Grid.Column="0"
+                                     Color="{StaticResource Primary}" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Padding="14,12"
+                                                 Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0"
+                                           Text="{Binding Nombre}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextoPrincipal}" />
+                                    <Label Grid.Column="1"
+                                           Text="›"
+                                           FontSize="22"
+                                           TextColor="{StaticResource TextoSecundario}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border StrokeThickness="0"
+                                            BackgroundColor="{StaticResource FondoPanelAlt}"
+                                            Padding="10,3"
+                                            StrokeShape="RoundRectangle 10">
+                                        <Label Text="{Binding Categoria.Nombre}"
+                                               FontSize="12"
+                                               TextColor="{StaticResource Tertiary}" />
+                                    </Border>
+                                    <Label Text="{Binding Descripcion}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource TextoSecundario}"
+                                           VerticalOptions="Center"
+                                           LineBreakMode="TailTruncation" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Botón nueva receta -->
+        <Button Grid.Row="4"
+                Text="+ Nueva receta"
+                Command="{Binding NuevaRecetaCommand}" />
+    </Grid>
+</ContentPage>
